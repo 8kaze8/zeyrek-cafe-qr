@@ -126,7 +126,7 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
       setImageFile(null);
       setPreviewUrl(null);
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Kategori silinirken bir hata oluştu", { id: loadingToast });
     }
   };
@@ -293,8 +293,8 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
                 ? "Güncelleniyor..."
                 : "Kaydet"
               : isSubmitting
-              ? "Ekleniyor..."
-              : "Kategori Ekle"}
+                ? "Ekleniyor..."
+                : "Kategori Ekle"}
           </button>
           {editMode && (
             <button

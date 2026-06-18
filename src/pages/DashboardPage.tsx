@@ -29,10 +29,13 @@ export const DashboardPage = () => {
         ]);
 
         // En çok ürüne sahip kategoriyi bul
-        const categoryProductCounts = products.reduce((acc, product) => {
-          acc[product.category_id] = (acc[product.category_id] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
+        const categoryProductCounts = products.reduce(
+          (acc, product) => {
+            acc[product.category_id] = (acc[product.category_id] || 0) + 1;
+            return acc;
+          },
+          {} as Record<string, number>
+        );
 
         const mostPopularCategoryId = Object.entries(
           categoryProductCounts

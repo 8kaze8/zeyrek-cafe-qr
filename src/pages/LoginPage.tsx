@@ -18,7 +18,7 @@ export const LoginPage = () => {
     try {
       await signIn(email, password);
       navigate("/admin");
-    } catch (error) {
+    } catch {
       toast.error("Geçersiz e-posta veya şifre");
     } finally {
       setLoading(false);

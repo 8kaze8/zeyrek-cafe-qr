@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from "react";
+import { Component, ErrorInfo, ReactNode } from "react";
 import toast from "react-hot-toast";
 
 interface Props {
@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
             >
               Sayfayı Yenile
             </button>
-            {process.env.NODE_ENV === "development" && (
+            {import.meta.env.DEV && (
               <div className="mt-4 p-4 bg-gray-100 rounded">
                 <p className="text-sm font-mono text-gray-700">
                   {this.state.error?.toString()}

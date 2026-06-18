@@ -1,6 +1,13 @@
 import React, { useEffect } from "react";
 import type { Product, Language } from "../types/menu";
 import translations from "../../translations.json";
+import { formatPrice } from "../lib/format";
+import {
+  optimizedImage,
+  imageSrcSet,
+  onImageError,
+  PLACEHOLDER_IMAGE,
+} from "../lib/image";
 import clsx from "clsx";
 
 interface ProductDetailModalProps {
@@ -8,18 +15,6 @@ interface ProductDetailModalProps {
   selectedLanguage: Language;
   onClose: () => void;
 }
-
-const formatPrice = (price: number, language: Language): string => {
-  const formattedPrice = Math.round(price).toString();
-  if (language === "ar") {
-    const arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-    return formattedPrice
-      .split("")
-      .map((digit) => arabicNumbers[parseInt(digit)] || digit)
-      .join("");
-  }
-  return formattedPrice;
-};
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   product,
@@ -41,12 +36,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   }, [onClose]);
 
   const isRTL = selectedLanguage === "ar";
+  // Seçili dilde isim yoksa Türkçe isme düş (boş başlık görünmesin).
+  const name = product[`name_${selectedLanguage}`] || product.name_tr || "";
+  const description = product[`description_${selectedLanguage}`];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn"
       onClick={onClose}
       dir={isRTL ? "rtl" : "ltr"}
+      role="dialog"
+      aria-modal="true"
+      aria-label={name}
     >
       {/* Backdrop with blur */}
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
@@ -87,11 +88,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="relative aspect-[4/3] overflow-hidden bg-black/20">
             <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/40" />
             <img
-              src={
-                product.image_url ||
-                "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"
-              }
-              alt={product[`name_${selectedLanguage}`] || ""}
+              src={optimizedImage(product.image_url, { width: 900 })}
+              srcSet={imageSrcSet(product.image_url, [500, 900])}
+              sizes="(max-width: 640px) 100vw, 512px"
+              data-original={product.image_url || PLACEHOLDER_IMAGE}
+              onError={onImageError}
+              alt={name}
+              decoding="async"
               className="w-full h-full object-contain transform transition-transform duration-700 hover:scale-110"
             />
           </div>
@@ -103,17 +106,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               className={clsx("absolute -top-12", isRTL ? "right-6" : "left-6")}
             >
               <div className="relative">
-                <div className="absolute inset-0 bg-blue-500 blur-md opacity-20" />
-                <div className="relative bg-gradient-to-br from-blue-500 to-blue-600 px-6 py-2 rounded-xl shadow-lg">
-                  <span
-                    className={clsx(
-                      "text-white text-xl font-bold tracking-wider block w-full",
-                      isRTL && "text-right"
-                    )}
-                  >
-                    {isRTL
-                      ? `${formatPrice(product.price, selectedLanguage)}₺`
-                      : `₺${formatPrice(product.price, selectedLanguage)}`}
+                <div className="absolute inset-0 bg-accent blur-md opacity-20" />
+                <div className="relative bg-gradient-to-br from-accent to-brand px-6 py-2 rounded-xl shadow-lg">
+                  <span className="text-white text-xl font-bold tracking-wider block w-full">
+                    {formatPrice(product.price, selectedLanguage)}
                   </span>
                 </div>
               </div>
@@ -126,11 +122,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 isRTL && "text-right"
               )}
             >
-              {product[`name_${selectedLanguage}`]}
+              {name}
             </h3>
 
             {/* Description */}
-            {product[`description_${selectedLanguage}`] && (
+            {description && (
               <div className="bg-white/5 rounded-xl p-4 backdrop-blur-sm border border-white/5">
                 <p
                   className={clsx(
@@ -138,7 +134,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     isRTL && "text-right"
                   )}
                 >
-                  {product[`description_${selectedLanguage}`]}
+                  {description}
                 </p>
               </div>
             )}

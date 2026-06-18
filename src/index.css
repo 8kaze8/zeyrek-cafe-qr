@@ -6,9 +6,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
   }
-  
+
   body {
-    @apply bg-gray-900 text-white;
+    @apply bg-gray-900 text-white font-sans antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   ::-webkit-scrollbar {
@@ -25,5 +26,18 @@
 
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-gray-500;
+  }
+}
+
+@layer utilities {
+  /* Yatay kategori şeridindeki kaydırma çubuğunu gizler
+     (CategoryList bu sınıfı kullanıyor ama daha önce tanımlı değildi). */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }

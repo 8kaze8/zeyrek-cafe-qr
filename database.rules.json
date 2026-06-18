@@ -1,12 +1,14 @@
 {
   "rules": {
     ".read": true,
-    ".write": true,
+    ".write": false,
     "categories": {
-      ".indexOn": "order"
+      ".indexOn": "order",
+      ".write": "auth != null"
     },
     "products": {
-      ".indexOn": "order"
+      ".indexOn": "order",
+      ".write": "auth != null"
     }
   }
 }

@@ -5,6 +5,7 @@ import type { Language } from "../types/menu";
 import { deleteCategory } from "../lib/firebase-admin";
 import toast from "react-hot-toast";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
+import { optimizedImage, onImageError } from "../lib/image";
 
 interface CategoryListProps {
   categories: Category[];
@@ -41,7 +42,7 @@ export const CategoryList: React.FC<CategoryListProps> = ({
       await deleteCategory(categoryToDelete);
       toast.success("Kategori silindi");
       window.dispatchEvent(new CustomEvent("categoryDeleted"));
-    } catch (error) {
+    } catch {
       toast.error("Kategori silinirken bir hata oluştu");
     } finally {
       setDeleteModalOpen(false);
@@ -75,8 +76,12 @@ export const CategoryList: React.FC<CategoryListProps> = ({
             >
               {category.image_url ? (
                 <img
-                  src={category.image_url}
+                  src={optimizedImage(category.image_url, { width: 128 })}
+                  data-original={category.image_url}
+                  onError={onImageError}
                   alt={category[`name_${selectedLanguage}`]}
+                  loading="lazy"
+                  decoding="async"
                   className="w-16 h-16 object-cover rounded-xl border border-[#2a4c7d]/40 bg-[#2a4c7d]/10"
                 />
               ) : (
@@ -149,8 +154,12 @@ export const CategoryList: React.FC<CategoryListProps> = ({
 
           {category.image_url ? (
             <img
-              src={category.image_url}
+              src={optimizedImage(category.image_url, { width: 280 })}
+              data-original={category.image_url}
+              onError={onImageError}
               alt={category[`name_${selectedLanguage}`]}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-70 transition-opacity"
               draggable={false}
             />

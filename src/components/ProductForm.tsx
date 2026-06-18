@@ -487,8 +487,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 ? "Güncelleniyor..."
                 : "Ekleniyor..."
               : editMode
-              ? "Kaydet"
-              : "Ürün Ekle"}
+                ? "Kaydet"
+                : "Ürün Ekle"}
           </button>
           {editMode && (
             <button

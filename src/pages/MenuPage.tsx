@@ -5,11 +5,32 @@ import { LanguageSelector } from "../components/LanguageSelector";
 import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
 import type { Category, Product, Language } from "../types/menu";
 import toast from "react-hot-toast";
-import logo from "../assets/logo/zeyrek-cafe-logo.svg";
+import logo from "../assets/logo/zeyrek-cafe-logo.png";
 import translations from "../../translations.json";
 import { PromoModal } from "../components/PromoModal";
+import { readMenuCache, writeMenuCache } from "../lib/menuCache";
+import { optimizedImage } from "../lib/image";
 
-const BACKGROUND_URL = "https://i.ibb.co/q3c0YP8N/arkaplan.webp";
+const BACKGROUND_URL = optimizedImage(
+  "https://i.ibb.co/q3c0YP8N/arkaplan.webp",
+  {
+    width: 1280,
+    quality: 70,
+  }
+);
+
+// Dönen başlık metinleri (sabit). Bileşen dışında tutulunca her render'da
+// yeniden oluşmaz ve useEffect bağımlılık uyarısı ortadan kalkar.
+const languagePrompts = [
+  { text: "Dili seçiniz", lang: "tr" },
+  { text: "Choose language", lang: "en" },
+  { text: "اختر اللغة", lang: "ar" },
+];
+const categoryPrompts = [
+  { text: "Kategorileri kaydırın", lang: "tr" },
+  { text: "Scroll categories", lang: "en" },
+  { text: "اسحب التصنيفات", lang: "ar" },
+];
 
 export function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -21,9 +42,8 @@ export function MenuPage() {
   const getInitialCategory = () => {
     return localStorage.getItem("selectedCategory") || null;
   };
-  const [selectedLanguage, setSelectedLanguage] = useState<Language>(
-    getInitialLanguage()
-  );
+  const [selectedLanguage, setSelectedLanguage] =
+    useState<Language>(getInitialLanguage());
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     getInitialCategory()
   );
@@ -31,14 +51,9 @@ export function MenuPage() {
   const [promoOpen, setPromoOpen] = useState(true);
 
   // Animasyonlu dil başlığı için
-  const languagePrompts = [
-    { text: "Dili seçiniz", lang: "tr" },
-    { text: "Choose language", lang: "en" },
-    { text: "اختر اللغة", lang: "ar" },
-  ];
   const [promptIndex, setPromptIndex] = useState(0);
   const [fade, setFade] = useState(true);
-  const promptTimeout = useRef<NodeJS.Timeout | null>(null);
+  const promptTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     promptTimeout.current = setTimeout(() => {
@@ -54,14 +69,9 @@ export function MenuPage() {
   }, [promptIndex]);
 
   // Kategori kaydırma başlığı için
-  const categoryPrompts = [
-    { text: "Kategorileri kaydırın", lang: "tr" },
-    { text: "Scroll categories", lang: "en" },
-    { text: "اسحب التصنيفات", lang: "ar" },
-  ];
   const [catPromptIndex, setCatPromptIndex] = useState(0);
   const [catFade, setCatFade] = useState(true);
-  const catPromptTimeout = useRef<NodeJS.Timeout | null>(null);
+  const catPromptTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     catPromptTimeout.current = setTimeout(() => {
@@ -77,7 +87,6 @@ export function MenuPage() {
   }, [catPromptIndex]);
 
   // Modal içeriği dil desteği
-  const isEnglish = selectedLanguage === "en";
   const promoContent =
     selectedLanguage === "en"
       ? {
@@ -104,54 +113,76 @@ export function MenuPage() {
           actionLabel: "Try now",
         }
       : selectedLanguage === "ar"
-      ? {
-          title: "Notte Premium Cold Brew",
-          description:
-            "حبوب قهوة من الطراز العالمي. مُحضرة بطريقة الكولد برو المثالية. اكتشف الطابع المميز لثلاثة أصول: البرازيل، إثيوبيا، وكولومبيا. تذوق العالم، رشفة بعد رشفة.",
-          variants: [
-            {
-              name: "Brazil",
-              description:
-                "بروفايل ناعم يوازن بين نكهات الشوكولاتة الداكنة الغنية والبرقوق الحلو مع لمسة من الكرز الحامض ونهاية خفيفة من الحمضيات.",
-            },
-            {
-              name: "Ethiopia",
-              description:
-                "بروفايل معقد يمزج بين نكهات البرتقال الزاهي والفواكه الاستوائية مع الكراميل الحلو ونهاية عطرية معطرة.",
-            },
-            {
-              name: "Colombia",
-              description:
-                "بروفايل غني وعصيري يجمع بين نكهات فاكهة العاطفة الناضجة والبرتقال الحلو والفواكه الاستوائية مع شوكولاتة الحليب الكريمية ونهاية دافئة تشبه المشروبات الروحية.",
-            },
-          ],
-          actionLabel: "جرّب الآن",
-        }
-      : {
-          title: "Notte Cold Brew - Premium Serisi",
-          description:
-            "Dünyanın en iyi çekirdeklerinden, soğuk demleme ile hazırlanan Notte Cold Brew serimizle tanışın! 3 farklı ülkenin karakteristik lezzetleriyle: Brazil, Ethiopia, Colombia.",
-          variants: [
-            {
-              name: "Brazil",
-              description:
-                "Yumuşak içim, bitter çikolata, tatlı erik, vişne ve hafif narenciye aromaları.",
-            },
-            {
-              name: "Ethiopia",
-              description:
-                "Kompleks, portakal, tropik meyveler, karamel, parfümsü aromalar.",
-            },
-            {
-              name: "Colombia",
-              description:
-                "Olgun çarkıfelek, tatlı portakal, tropik meyveler, sütlü çikolata ve likörsü aromalar.",
-            },
-          ],
-          actionLabel: "Şimdi Deneyin",
-        };
+        ? {
+            title: "Notte Premium Cold Brew",
+            description:
+              "حبوب قهوة من الطراز العالمي. مُحضرة بطريقة الكولد برو المثالية. اكتشف الطابع المميز لثلاثة أصول: البرازيل، إثيوبيا، وكولومبيا. تذوق العالم، رشفة بعد رشفة.",
+            variants: [
+              {
+                name: "Brazil",
+                description:
+                  "بروفايل ناعم يوازن بين نكهات الشوكولاتة الداكنة الغنية والبرقوق الحلو مع لمسة من الكرز الحامض ونهاية خفيفة من الحمضيات.",
+              },
+              {
+                name: "Ethiopia",
+                description:
+                  "بروفايل معقد يمزج بين نكهات البرتقال الزاهي والفواكه الاستوائية مع الكراميل الحلو ونهاية عطرية معطرة.",
+              },
+              {
+                name: "Colombia",
+                description:
+                  "بروفايل غني وعصيري يجمع بين نكهات فاكهة العاطفة الناضجة والبرتقال الحلو والفواكه الاستوائية مع شوكولاتة الحليب الكريمية ونهاية دافئة تشبه المشروبات الروحية.",
+              },
+            ],
+            actionLabel: "جرّب الآن",
+          }
+        : {
+            title: "Notte Cold Brew - Premium Serisi",
+            description:
+              "Dünyanın en iyi çekirdeklerinden, soğuk demleme ile hazırlanan Notte Cold Brew serimizle tanışın! 3 farklı ülkenin karakteristik lezzetleriyle: Brazil, Ethiopia, Colombia.",
+            variants: [
+              {
+                name: "Brazil",
+                description:
+                  "Yumuşak içim, bitter çikolata, tatlı erik, vişne ve hafif narenciye aromaları.",
+              },
+              {
+                name: "Ethiopia",
+                description:
+                  "Kompleks, portakal, tropik meyveler, karamel, parfümsü aromalar.",
+              },
+              {
+                name: "Colombia",
+                description:
+                  "Olgun çarkıfelek, tatlı portakal, tropik meyveler, sütlü çikolata ve likörsü aromalar.",
+              },
+            ],
+            actionLabel: "Şimdi Deneyin",
+          };
 
   useEffect(() => {
+    // Seçili kategoriyi gelen veriye göre doğrular. Mevcut seçim listede yoksa
+    // (kategori silinmiş/yeniden adlandırılmış ya da hiç seçim yok) ilk
+    // kategoriye düşer; böylece menü asla "boş" kilitlenmez.
+    const pickValidCategory = (
+      cats: Category[],
+      current: string | null
+    ): string | null => {
+      if (current && cats.some((c) => c.id === current)) return current;
+      return cats.length > 0 ? cats[0].id : null;
+    };
+
+    // 1) Önceki ziyaretten kalan veriyi anında göster (varsa) → menü
+    //    bekletmeden açılır.
+    const cached = readMenuCache();
+    if (cached) {
+      setCategories(cached.categories);
+      setProducts(cached.products);
+      setSelectedCategory((prev) => pickValidCategory(cached.categories, prev));
+      setLoading(false);
+    }
+
+    // 2) Her durumda taze veriyi arka planda çek; ekranı ve cache'i güncelle.
     const loadData = async () => {
       try {
         const [fetchedCategories, fetchedProducts] = await Promise.all([
@@ -160,20 +191,29 @@ export function MenuPage() {
         ]);
         setCategories(fetchedCategories);
         setProducts(fetchedProducts);
+        writeMenuCache({
+          categories: fetchedCategories,
+          products: fetchedProducts,
+        });
 
-        // Eğer localStorage'da kategori yoksa ilk kategoriyi seç
-        if (!getInitialCategory() && fetchedCategories.length > 0) {
-          setSelectedCategory(fetchedCategories[0].id);
-        }
-      } catch (error) {
-        toast.error(translations.menu_load_error[selectedLanguage]);
+        // Taze veri otorite: seçimi doğrula, geçersizse kendini onar.
+        setSelectedCategory((prev) =>
+          pickValidCategory(fetchedCategories, prev)
+        );
+      } catch {
+        // Cache'ten gösterebildiysek sessiz kal; yoksa kullanıcıyı bilgilendir.
+        if (!cached)
+          toast.error(translations.menu_load_error[selectedLanguage]);
       } finally {
         setLoading(false);
       }
     };
 
     loadData();
-  }, [selectedLanguage]);
+    // Veri dilden bağımsızdır; yalnızca bir kez çekilir. Dil değiştiğinde
+    // yeniden çekmeye gerek yok — render sırasında doğru dil alanı seçiliyor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Dil değişince localStorage'a yaz
   useEffect(() => {
@@ -187,10 +227,9 @@ export function MenuPage() {
     }
   }, [selectedCategory]);
 
-  // Dil değiştiğinde modalı tekrar göster
-  useEffect(() => {
-    setPromoOpen(true);
-  }, [selectedLanguage]);
+  // Not: Promo modalı yalnızca ilk açılışta gösterilir (promoOpen başlangıçta
+  // true). Dil değişince modal içeriği zaten otomatik güncellenir; kapatıldıktan
+  // sonra dil değiştirince tekrar açılmaz (eskiden rahatsız edici şekilde açılıyordu).
 
   const filteredProducts = selectedCategory
     ? products.filter(
@@ -224,20 +263,33 @@ export function MenuPage() {
         onClose={() => setPromoOpen(false)}
         title={promoContent.title}
         description={promoContent.description}
-        imageUrl="https://firebasestorage.googleapis.com/v0/b/zeyrek-cafe-qr.firebasestorage.app/o/notte.webp?alt=media"
+        imageUrl={optimizedImage(
+          "https://firebasestorage.googleapis.com/v0/b/zeyrek-cafe-qr.firebasestorage.app/o/notte.webp?alt=media",
+          { width: 700 }
+        )}
         variants={promoContent.variants}
         actionLabel={promoContent.actionLabel}
         onAction={() => {
-          // 'cold brew' kategorisini bul ve seç
+          // Soğuk kahve / cold brew kategorisini 3 dilde de ara. Bulunamazsa
+          // bile modal HER ZAMAN kapanır (buton asla "ölü" görünmez).
+          const matches = (name?: string | null) => {
+            const v = (name || "").toLowerCase();
+            return (
+              v.includes("cold brew") ||
+              v.includes("soğuk") ||
+              v.includes("iced") ||
+              v.includes("بارد") ||
+              v.includes("مثلج")
+            );
+          };
           const coldBrewCat = categories.find(
             (cat) =>
-              cat.name_tr.toLowerCase().includes("cold brew") ||
-              (cat.name_en && cat.name_en.toLowerCase().includes("cold brew"))
+              matches(cat.name_tr) ||
+              matches(cat.name_en) ||
+              matches(cat.name_ar)
           );
-          if (coldBrewCat) {
-            setSelectedCategory(coldBrewCat.id);
-            setPromoOpen(false);
-          }
+          setPromoOpen(false);
+          if (coldBrewCat) setSelectedCategory(coldBrewCat.id);
         }}
       />
       {/* Background Image */}
@@ -265,7 +317,7 @@ export function MenuPage() {
               style={{ maxWidth: "100%" }}
             />
           </div>
-          <p className="text-sm sm:text-base md:text-lg font-medium text-[#f7e7d3] mb-2 text-center mt-4 sm:mt-6 max-w-md mx-auto leading-relaxed tracking-wide drop-shadow-lg">
+          <p className="font-display text-base sm:text-lg md:text-xl font-semibold text-cream mb-2 text-center mt-4 sm:mt-6 max-w-md mx-auto leading-relaxed tracking-wide drop-shadow-lg">
             {translations.tagline[selectedLanguage]}
           </p>
         </div>
@@ -326,13 +378,9 @@ export function MenuPage() {
             </div>
 
             <div className="relative px-1 sm:px-0">
-              {filteredProducts.length === 0 && (
-                <div className="text-center py-8">
-                  <p className="text-[#f7e7d3] text-lg">
-                    {translations.empty_state[selectedLanguage]}
-                  </p>
-                </div>
-              )}
+              {/* Boş durum mesajı tek yerden gelir: ProductList kendi boş-durum
+                  kartını gösterir (önceden burada da gösterilip mesaj iki kez
+                  çıkıyordu). */}
               <ProductList
                 products={filteredProducts}
                 selectedLanguage={selectedLanguage}

@@ -75,7 +75,9 @@ export const updateCategory = async (
       ...updates,
       updated_at: serverTimestamp(),
     };
-    await set(categoryRef, updateData);
+    // update() yaparak yalnızca gönderilen alanları değiştir; created_at,
+    // image_url gibi gönderilmeyen alanlar korunur (set() bunları silerdi).
+    await update(categoryRef, updateData);
   } catch (error) {
     console.error("Error updating category:", error);
     throw error;
@@ -197,7 +199,7 @@ export const updateAllProductsToActive = async () => {
   const snapshot = await get(productsRef);
 
   if (snapshot.exists()) {
-    const updates: { [key: string]: any } = {};
+    const updates: Record<string, unknown> = {};
     snapshot.forEach((child) => {
       const productData = child.val();
       updates[child.key as string] = {

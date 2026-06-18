@@ -1,0 +1,19 @@
+{
+  "name": "Zeyrek Cafe — Dijital Menü",
+  "short_name": "Zeyrek Cafe",
+  "description": "Zeyrek Cafe dijital QR menüsü",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a1f35",
+  "theme_color": "#1a1f35",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

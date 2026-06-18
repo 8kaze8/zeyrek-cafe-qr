@@ -5,29 +5,14 @@ import { ProductForm } from "./ProductForm";
 import { Category } from "../types/menu";
 import translations from "../../translations.json";
 import { ProductDetailModal } from "./ProductDetailModal";
+import { formatPrice } from "../lib/format";
+import {
+  optimizedImage,
+  imageSrcSet,
+  onImageError,
+  PLACEHOLDER_IMAGE,
+} from "../lib/image";
 import clsx from "clsx";
-
-// Arapça rakam dönüşümü için yardımcı fonksiyon
-const convertToArabicNumerals = (num: number): string => {
-  const arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-  return num
-    .toString()
-    .split("")
-    .map((digit) => {
-      if (digit === ".") return "٫"; // Arapça ondalık ayracı
-      return arabicNumbers[parseInt(digit)] || digit;
-    })
-    .join("");
-};
-
-// Fiyat formatlama fonksiyonu
-const formatPrice = (price: number, language: Language): string => {
-  const formattedPrice = price.toFixed(2);
-  if (language === "ar") {
-    return convertToArabicNumerals(parseFloat(formattedPrice));
-  }
-  return formattedPrice;
-};
 
 interface ProductListProps {
   products: Product[];
@@ -75,8 +60,8 @@ export const ProductList: React.FC<ProductListProps> = ({
   if (!products || products.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="bg-[#2a4c7d]/15 backdrop-blur-sm rounded-2xl p-8 border border-[#4fa3e3]/30">
-          <p className="text-lg text-[#4fa3e3]">
+        <div className="bg-brand/15 backdrop-blur-sm rounded-2xl p-8 border border-accent/30">
+          <p className="text-lg text-accent">
             {translations.empty_state[selectedLanguage]}
           </p>
         </div>
@@ -87,70 +72,74 @@ export const ProductList: React.FC<ProductListProps> = ({
   return (
     <>
       <div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
         dir={isRTL ? "rtl" : "ltr"}
       >
-        {products.map((product) => (
-          <div
-            key={product.id}
-            onClick={() => handleProductClick(product)}
-            className={clsx(
-              "relative bg-gray-800 rounded-lg shadow-lg overflow-hidden cursor-pointer",
-              mode === "admin" &&
-                !(product.is_active ?? true) &&
-                "opacity-50 border border-gray-600"
-            )}
-          >
-            {mode === "admin" && !(product.is_active ?? true) && (
-              <div className="absolute top-2 right-2 bg-gray-900 text-gray-400 px-2 py-1 rounded text-xs">
-                {translations.inactive_label[selectedLanguage]}
+        {products.map((product, index) => {
+          const isInactive = mode === "admin" && !(product.is_active ?? true);
+          // Seçili dilde isim yoksa Türkçe isme düş (boş başlık görünmesin).
+          const name =
+            product[`name_${selectedLanguage}`] || product.name_tr || "";
+          const description = product[`description_${selectedLanguage}`];
+
+          return (
+            <button
+              key={product.id}
+              type="button"
+              onClick={() => handleProductClick(product)}
+              // Sıralı (stagger) giriş; gecikme makul bir üst sınırda tutulur.
+              style={{ animationDelay: `${Math.min(index, 10) * 55}ms` }}
+              className={clsx(
+                "group relative flex flex-col text-left rounded-2xl overflow-hidden",
+                "bg-surface-light/90 backdrop-blur-sm border border-white/10",
+                "shadow-lg shadow-black/20 cursor-pointer animate-fade-up",
+                "transition-all duration-300 ease-out",
+                "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 hover:border-accent/40",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark",
+                isInactive && "opacity-50"
+              )}
+            >
+              {isInactive && (
+                <div className="absolute top-2 right-2 z-10 bg-surface-dark/90 text-gray-300 px-2 py-1 rounded-md text-xs">
+                  {translations.inactive_label[selectedLanguage]}
+                </div>
+              )}
+
+              <div className="relative aspect-[4/3] overflow-hidden bg-surface-dark">
+                <img
+                  src={optimizedImage(product.image_url, { width: 500 })}
+                  srcSet={imageSrcSet(product.image_url, [320, 500, 700])}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  data-original={product.image_url || PLACEHOLDER_IMAGE}
+                  onError={onImageError}
+                  alt={name}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
               </div>
-            )}
-            <div className="aspect-[4/3] relative">
-              <img
-                src={
-                  product.image_url ||
-                  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c"
-                }
-                alt={product[`name_${selectedLanguage}`] || ""}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#2a4c7d] via-[#2a4c7d]/70 to-transparent" />
-            </div>
-            <div className="absolute inset-x-0 bottom-0 p-6">
-              <h3
+
+              <div
                 className={clsx(
-                  "text-xl font-semibold text-white mb-2",
+                  "flex flex-col gap-2 p-4 sm:p-5",
                   isRTL && "text-right"
                 )}
               >
-                {product[`name_${selectedLanguage}`]}
-              </h3>
-              {product[`description_${selectedLanguage}`] && (
-                <p
-                  className={clsx(
-                    "text-[#4fa3e3] text-sm mb-3 line-clamp-2",
-                    isRTL && "text-right"
-                  )}
-                >
-                  {product[`description_${selectedLanguage}`]}
-                </p>
-              )}
-              <div className="flex">
-                <span
-                  className={clsx(
-                    "text-2xl font-bold text-white",
-                    isRTL ? "ml-auto" : ""
-                  )}
-                >
-                  {isRTL
-                    ? `${formatPrice(product.price, selectedLanguage)}₺`
-                    : `₺${formatPrice(product.price, selectedLanguage)}`}
+                <h3 className="text-lg font-semibold text-white leading-snug">
+                  {name}
+                </h3>
+                {description && (
+                  <p className="text-sm text-gray-300/80 line-clamp-2 leading-relaxed">
+                    {description}
+                  </p>
+                )}
+                <span className="mt-1 inline-flex items-center self-start rounded-full bg-accent/15 px-3 py-1 text-base font-bold text-accent ring-1 ring-accent/25">
+                  {formatPrice(product.price, selectedLanguage)}
                 </span>
               </div>
-            </div>
-          </div>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       {/* Admin Edit Modal */}

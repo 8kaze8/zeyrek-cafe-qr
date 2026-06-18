@@ -4,6 +4,8 @@ import { Layout } from "../components/Layout";
 import { fetchProducts, fetchCategories } from "../lib/firebase-admin";
 import type { Product, Category, Language } from "../types/menu";
 import toast from "react-hot-toast";
+import { formatPrice } from "../lib/format";
+import { optimizedImage, onImageError, PLACEHOLDER_IMAGE } from "../lib/image";
 
 export function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -27,7 +29,7 @@ export function ProductsPage() {
       if (!selectedCategory && fetchedCategories.length > 0) {
         setSelectedCategory(fetchedCategories[0]);
       }
-    } catch (error) {
+    } catch {
       toast.error("Veriler yüklenirken bir hata oluştu");
     }
   };
@@ -72,8 +74,12 @@ export function ProductsPage() {
               >
                 {category.image_url && (
                   <img
-                    src={category.image_url}
+                    src={optimizedImage(category.image_url, { width: 96 })}
+                    data-original={category.image_url}
+                    onError={onImageError}
                     alt={category[`name_${selectedLanguage}`] ?? ""}
+                    loading="lazy"
+                    decoding="async"
                     className="w-12 h-12 rounded-lg object-cover"
                   />
                 )}
@@ -102,8 +108,12 @@ export function ProductsPage() {
               >
                 <div className="aspect-[4/3] relative">
                   <img
-                    src={product.image_url || "https://via.placeholder.com/300"}
+                    src={optimizedImage(product.image_url, { width: 400 })}
+                    data-original={product.image_url || PLACEHOLDER_IMAGE}
+                    onError={onImageError}
                     alt={product[`name_${selectedLanguage}`] ?? ""}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -113,7 +123,7 @@ export function ProductsPage() {
                     {product[`name_${selectedLanguage}`]}
                   </h3>
                   <p className="text-[#4fa3e3] text-base lg:text-lg font-bold">
-                    ₺{product.price.toFixed(2)}
+                    {formatPrice(product.price, selectedLanguage)}
                   </p>
                   {!(product.is_active ?? true) && (
                     <div className="absolute top-3 right-3 bg-red-500/80 text-white px-2 py-1 rounded text-sm">

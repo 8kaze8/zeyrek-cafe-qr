@@ -20,7 +20,7 @@ export function CategoriesPage() {
     try {
       const fetchedCategories = await fetchCategories();
       setCategories(fetchedCategories);
-    } catch (error) {
+    } catch {
       toast.error("Kategoriler yüklenemedi");
     } finally {
       setLoading(false);

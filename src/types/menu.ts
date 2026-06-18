@@ -22,6 +22,6 @@ export type Product = {
   order: number;
   image_url: string | null;
   is_active: boolean;
-  created_at?: any;
-  updated_at?: any;
+  created_at?: number | object;
+  updated_at?: number | object;
 };
