@@ -86,78 +86,75 @@ export function MenuPage() {
     };
   }, [catPromptIndex]);
 
-  // Modal içeriği dil desteği
+  // Açılış popup'ı içeriği (3 dil). Yeni eklenen iki ürünü tanıtır.
   const promoContent =
     selectedLanguage === "en"
       ? {
-          title: "Notte Premium Cold Brew",
-          description:
-            "World-class beans. Perfectly cold-brewed. Discover the distinct character of three origins: Brazil, Ethiopia, and Colombia. Taste the world, one sip at a time.",
-          variants: [
+          badge: "NEW",
+          title: "New Treats",
+          subtitle: "Two sweet new stars just joined our menu!",
+          actionLabel: "See on the menu",
+          items: [
             {
-              name: "Brazil",
+              name: "Chimney Roll",
+              price: "450 ₺",
               description:
-                "A smooth profile balancing notes of rich dark chocolate and sweet plum with a kick of sour cherry and a light citrus finish.",
+                "Crispy chimney cake with chocolate, caramel, hazelnuts and fresh berries.",
+              imageUrl: "/roll.jpg",
             },
             {
-              name: "Ethiopia",
+              name: "Bucket Bubble Waffle",
+              price: "550 ₺",
               description:
-                "A complex profile blending notes of bright orange and tropical fruits with sweet caramel and a fragrant, aromatic finish.",
-            },
-            {
-              name: "Colombia",
-              description:
-                "A rich and juicy profile combining notes of ripe passion fruit, sweet orange, and tropical fruits with creamy milk chocolate and a warm, boozy finish.",
+                "Bubble waffle in a bucket with cream, chocolate sauce, fresh fruit and nuts.",
+              imageUrl: "/kova-waffle.jpg",
             },
           ],
-          actionLabel: "Try now",
         }
       : selectedLanguage === "ar"
         ? {
-            title: "Notte Premium Cold Brew",
-            description:
-              "حبوب قهوة من الطراز العالمي. مُحضرة بطريقة الكولد برو المثالية. اكتشف الطابع المميز لثلاثة أصول: البرازيل، إثيوبيا، وكولومبيا. تذوق العالم، رشفة بعد رشفة.",
-            variants: [
+            badge: "جديد",
+            title: "نكهات جديدة",
+            subtitle: "نجمتان حلوتان جديدتان في قائمتنا!",
+            actionLabel: "شاهد في القائمة",
+            items: [
               {
-                name: "Brazil",
+                name: "تشيمني رول",
+                price: "٤٥٠ ₺",
                 description:
-                  "بروفايل ناعم يوازن بين نكهات الشوكولاتة الداكنة الغنية والبرقوق الحلو مع لمسة من الكرز الحامض ونهاية خفيفة من الحمضيات.",
+                  "كيك المدخنة المقرمش مع الشوكولاتة والكراميل والبندق والتوت الطازج.",
+                imageUrl: "/roll.jpg",
               },
               {
-                name: "Ethiopia",
+                name: "وافل الفقاعات بالدلو",
+                price: "٥٥٠ ₺",
                 description:
-                  "بروفايل معقد يمزج بين نكهات البرتقال الزاهي والفواكه الاستوائية مع الكراميل الحلو ونهاية عطرية معطرة.",
-              },
-              {
-                name: "Colombia",
-                description:
-                  "بروفايل غني وعصيري يجمع بين نكهات فاكهة العاطفة الناضجة والبرتقال الحلو والفواكه الاستوائية مع شوكولاتة الحليب الكريمية ونهاية دافئة تشبه المشروبات الروحية.",
+                  "وافل الفقاعات في دلو مع الكريمة وصوص الشوكولاتة والفواكه والمكسرات.",
+                imageUrl: "/kova-waffle.jpg",
               },
             ],
-            actionLabel: "جرّب الآن",
           }
         : {
-            title: "Notte Cold Brew - Premium Serisi",
-            description:
-              "Dünyanın en iyi çekirdeklerinden, soğuk demleme ile hazırlanan Notte Cold Brew serimizle tanışın! 3 farklı ülkenin karakteristik lezzetleriyle: Brazil, Ethiopia, Colombia.",
-            variants: [
+            badge: "YENİ",
+            title: "Yeni Lezzetler",
+            subtitle: "Menümüze katılan iki tatlı yeni yıldız!",
+            actionLabel: "Menüde Gör",
+            items: [
               {
-                name: "Brazil",
+                name: "Chimney Roll",
+                price: "450 ₺",
                 description:
-                  "Yumuşak içim, bitter çikolata, tatlı erik, vişne ve hafif narenciye aromaları.",
+                  "Çıtır kütük pasta; çikolata, karamel, fındık ve taze meyvelerle.",
+                imageUrl: "/roll.jpg",
               },
               {
-                name: "Ethiopia",
+                name: "Kova Waffle",
+                price: "550 ₺",
                 description:
-                  "Kompleks, portakal, tropik meyveler, karamel, parfümsü aromalar.",
-              },
-              {
-                name: "Colombia",
-                description:
-                  "Olgun çarkıfelek, tatlı portakal, tropik meyveler, sütlü çikolata ve likörsü aromalar.",
+                  "Kovada baloncuk waffle; krema, çikolata sosu, taze meyve ve fındık.",
+                imageUrl: "/kova-waffle.jpg",
               },
             ],
-            actionLabel: "Şimdi Deneyin",
           };
 
   useEffect(() => {
@@ -262,34 +259,27 @@ export function MenuPage() {
         open={promoOpen}
         onClose={() => setPromoOpen(false)}
         title={promoContent.title}
-        description={promoContent.description}
-        imageUrl={optimizedImage(
-          "https://firebasestorage.googleapis.com/v0/b/zeyrek-cafe-qr.firebasestorage.app/o/notte.webp?alt=media",
-          { width: 700 }
-        )}
-        variants={promoContent.variants}
+        subtitle={promoContent.subtitle}
+        badge={promoContent.badge}
+        items={promoContent.items}
         actionLabel={promoContent.actionLabel}
+        isRTL={selectedLanguage === "ar"}
+        closeLabel={translations.close_button[selectedLanguage]}
         onAction={() => {
-          // Soğuk kahve / cold brew kategorisini 3 dilde de ara. Bulunamazsa
-          // bile modal HER ZAMAN kapanır (buton asla "ölü" görünmez).
+          // Waffle & Krepler kategorisini 3 dilde de ara. Bulunamazsa bile
+          // modal HER ZAMAN kapanır (buton asla "ölü" görünmez).
           const matches = (name?: string | null) => {
             const v = (name || "").toLowerCase();
-            return (
-              v.includes("cold brew") ||
-              v.includes("soğuk") ||
-              v.includes("iced") ||
-              v.includes("بارد") ||
-              v.includes("مثلج")
-            );
+            return v.includes("waffle") || v.includes("وافل");
           };
-          const coldBrewCat = categories.find(
+          const waffleCat = categories.find(
             (cat) =>
               matches(cat.name_tr) ||
               matches(cat.name_en) ||
               matches(cat.name_ar)
           );
           setPromoOpen(false);
-          if (coldBrewCat) setSelectedCategory(coldBrewCat.id);
+          if (waffleCat) setSelectedCategory(waffleCat.id);
         }}
       />
       {/* Background Image */}
