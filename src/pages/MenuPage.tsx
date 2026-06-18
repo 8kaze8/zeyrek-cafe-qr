@@ -35,9 +35,16 @@ const categoryPrompts = [
 export function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  // localStorage'dan başlat
-  const getInitialLanguage = () => {
-    return (localStorage.getItem("selectedLanguage") as Language) || "tr";
+  // localStorage'dan başlat; yoksa sistem/tarayıcı diline göre otomatik seç.
+  const getInitialLanguage = (): Language => {
+    const stored = localStorage.getItem("selectedLanguage");
+    if (stored === "tr" || stored === "en" || stored === "ar") return stored;
+    // İlk ziyaret: cihaz diline göre (desteklenen 3 dilden biri).
+    const sys = (navigator.language || "").toLowerCase();
+    if (sys.startsWith("ar")) return "ar";
+    if (sys.startsWith("en")) return "en";
+    if (sys.startsWith("tr")) return "tr";
+    return "tr"; // desteklenmeyen diller için yerel varsayılan
   };
   const getInitialCategory = () => {
     return localStorage.getItem("selectedCategory") || null;

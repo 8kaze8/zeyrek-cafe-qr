@@ -88,14 +88,15 @@ export const PromoModal: React.FC<PromoModalProps> = ({
             )}
           </div>
 
-          {/* Product cards */}
-          <div className="px-4 sm:px-5 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 overflow-y-auto">
+          {/* Ürün kartları — mobilde yatay kaydırmalı (swipe) galeri, sm+ 2'li grid.
+              Mobilde sonraki kartın ucu görünür; böylece kaydırılabilir olduğu belli olur. */}
+          <div className="px-4 sm:px-5 pb-4 flex sm:grid sm:grid-cols-2 gap-3 sm:gap-4 overflow-x-auto sm:overflow-x-visible snap-x snap-mandatory scrollbar-hide">
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-white/5 rounded-xl border border-white/10 overflow-hidden flex flex-col"
+                className="w-[80%] shrink-0 snap-center sm:w-auto sm:shrink-0 bg-white/5 rounded-xl border border-white/10 overflow-hidden flex flex-col"
               >
-                <div className="relative aspect-[3/4] bg-surface-dark overflow-hidden">
+                <div className="relative aspect-[4/5] bg-surface-dark overflow-hidden">
                   {item.imageUrl && (
                     <img
                       src={item.imageUrl}
@@ -103,7 +104,7 @@ export const PromoModal: React.FC<PromoModalProps> = ({
                       loading="eager"
                       decoding="async"
                       draggable={false}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover"
                     />
                   )}
                 </div>
