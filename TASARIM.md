@@ -47,9 +47,13 @@ Görseller 1200x1200 kare, sıcak ışık, ahşap ya da taş yüzey. Yazı görs
 altında durur, üstüne binmez. Ürün görselin ortasında olmalı: büyük kart
 kenarlardan kırpar.
 
-- large (kahvaltı, ızgara, ana yemek): ilk ürün büyük kart, kalanı kare.
-- photo (diğer yiyecekler, meyve suyu, mojito): kare kartlar.
-- line (kahve, çay, meşrubat, nargile, görselsiz kategori): ad ve fiyat.
+- large (kahvaltı, ızgara, ana yemek): ilk ürün büyük görselle, kalanı satır.
+- photo (diğer yiyecekler, meyve suyu, mojito): 88 px fotoğraflı satır.
+- line (kahve, çay, meşrubat, nargile): 56 px fotoğraflı satır.
+
+Fiyat her satırın sonunda, tek sütunda durur. Fotoğraf veritabanındaki
+image_url'dir; yoksa ya da açılmazsa yerinde ince belli bardak çizimi durur.
+Kategoride hiç fotoğraf yoksa satırlar yalnız ad ve fiyattır.
 
 Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
 
@@ -64,3 +68,23 @@ Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
 
 Mani yöre ağzıyla aynen yazılır. Menüde olmayan yemek, etkinlik, ikram, indirim
 yazılmaz. Slogan ve emoji yok.
+
+## Kalandar çizimleri
+
+- Ağaç baskı dili: düz bıçak kesikleri, eşit olmayan aralıklar, düz renk. `cizim.mjs` üretir.
+- Tek ışık açılan kapıdır; aydınlık yüz kapıya bakar, gölge ters yöne düşer.
+- Oyuncular: Karakonçilo (koyu post, isli yüz, çan, çivili değnek) ve kadın kılığındaki oyuncu. Ak sakallı, çuvallı, asalı figür kullanılmaz.
+- Kapalı ev kepenklidir; bulunulan kategoride kepenk açılır.
+
+## Hiza
+
+Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar büyür. Ürün adı satır başına, fiyat satır sonuna dayanır; ikisi aynı taban çizgisindedir. Ahşap başlık kenardan 16px taşar, yazısı ve penceresi ortak kenarda kalır.
+
+## Soba
+
+- Yükleme sahnesi paketten önce gelir: `soba/soba.css`, `soba/soba.js`; çizimi `cizim.mjs` üretir, `paket.mjs` gömer.
+- Odun yalnız gerçekleşen adım kadar yanar: inen parçalar, çizilen menü, yazı tipleri, sahne görseli. Görünen kor gerçeğin önüne geçmez.
+- En az 1,2 sn, en çok yaklaşık 2,5 sn sürer. Oturumda bir kez çıkar; `?soba=1` her zaman gösterir. Hareketi azalt açıkken çıkmaz.
+- Paket gecikir ya da çökerse yalın menü (ad ve fiyat, üç dil) görünür.
+- Köyde iki karanlık ev dokununca yanar; kapıdaki sobaya odun atılır. Kategori evleri yalnız kategoriye götürür.
+- Kategori geçişinde kor çubuğu 380 ms sürer, dokunmayı almaz.
