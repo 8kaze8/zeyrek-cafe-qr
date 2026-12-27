@@ -11,10 +11,11 @@
   };
   var $ = function (id) { return D.getElementById(id); };
   var al = function (k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } };
+  // Menüyle aynı kural ve anahtar: src/pages/MenuPage.tsx, getInitialLanguage.
   var dil = "";
-  try { dil = W.localStorage.getItem("selectedLanguage") || ""; } catch (e) { /* depolama kapalı */ }
-  if (!S[dil]) dil = (navigator.language || "").slice(0, 2).toLowerCase();
-  if (!S[dil]) dil = "tr";
+  try { dil = W.localStorage.getItem("menuDili") || ""; } catch (e) { /* depolama kapalı */ }
+  if (!S[dil]) dil = (navigator.language || "").toLowerCase().split("-")[0];
+  if (!S[dil]) dil = "en";
 
   var adres = W.location.search + W.location.hash;
   var zorla = /[?&]soba=1(&|#|$)/.test(adres);
@@ -23,7 +24,8 @@
   var EN_AZ = zorla ? 1200 : 0, DOLUS = zorla ? 1050 : 300;
   // data-kalandar yalnız Kalandar açıkken ve menü adresinde bulunur.
   var goster = H.hasAttribute("data-kalandar") && (zorla || !(al("soba") || sade || /[?&]urun=/.test(adres)));
-  if (goster) { H.lang = dil; H.dir = dil === "ar" ? "rtl" : "ltr"; }
+  // Soba görünmese de menünün dili ve yönü ilk boyamadan doğrudur; panel Türkçe kalır.
+  if (/^\/(menu\/?)?$/.test(W.location.pathname)) { H.lang = dil; H.dir = dil === "ar" ? "rtl" : "ltr"; }
   var kutu = $("soba"), bas = performance.now();
   var toplam = +kutu.getAttribute("data-adim"), olan = 0, gorunen = 0, hazir = false, bitti = !goster, saat = 0;
 

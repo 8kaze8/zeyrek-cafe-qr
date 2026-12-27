@@ -53,7 +53,9 @@ const KarakonciloIkram = lazy(() =>
   }))
 );
 
-const LANGUAGE_KEY = "selectedLanguage";
+/** Yalnız misafirin kendi seçimi; soba/soba.js de bunu okur. Eski site algıladığı
+ *  dili seçilmiş gibi "selectedLanguage"a yazardı, o kayıt okunmaz. */
+const LANGUAGE_KEY = "menuDili";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
 type Panel = "kategori" | "karakoncilo" | "garson";
@@ -62,7 +64,8 @@ function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
 }
 
-/** Kayıtlı dil, yoksa cihaz dili, o da desteklenmiyorsa Türkçe. */
+/** Misafirin seçtiği dil; seçmediyse cihaz dili Türkçe ya da Arapçaysa o,
+ *  diğer bütün dillerde İngilizce. soba/soba.js aynı kuralı uygular. */
 function getInitialLanguage(): Language {
   try {
     const stored = localStorage.getItem(LANGUAGE_KEY);
@@ -70,8 +73,8 @@ function getInitialLanguage(): Language {
   } catch {
     // depolama kapalı → cihaz diline bak
   }
-  const device = (navigator.language || "").slice(0, 2).toLowerCase();
-  return isLanguage(device) ? device : "tr";
+  const device = (navigator.language || "").toLowerCase().split("-")[0];
+  return isLanguage(device) ? device : "en";
 }
 
 const CATEGORY_KEY = "selectedCategory";
@@ -138,6 +141,11 @@ export function MenuPage() {
   }, [activeId]);
   // Dil değişince satır boyları değişir; ekranın başındaki ürün yerinde kalsın.
   const changeLanguage = (next: Language) => {
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      // depolama kapalı → seçim bu ziyaretle sınırlı kalır
+    }
     const bar = barRef.current?.getBoundingClientRect().bottom ?? 0;
     const heading = activeId && document.getElementById(headingId(activeId));
     const list = heading ? heading.closest("section") : menuRef.current;
@@ -194,11 +202,6 @@ export function MenuPage() {
     root.lang = language;
     root.dir = language === "ar" ? "rtl" : "ltr";
     document.title = translations.page_title[language];
-    try {
-      localStorage.setItem(LANGUAGE_KEY, language);
-    } catch {
-      // depolama kapalı → seçim bu ziyaretle sınırlı kalır
-    }
     return () => {
       // Panel her zaman Türkçe ve soldan sağa.
       root.lang = "tr";
