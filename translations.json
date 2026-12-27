@@ -54,31 +54,21 @@
     "en": "Categories",
     "ar": "الأقسام"
   },
-  "new_items": {
-    "tr": "Yeni gelenler",
-    "en": "New on the menu",
-    "ar": "جديد في القائمة"
-  },
   "kalandar": {
-    "title": {
-      "tr": "Kalandar vakti, hoş geldiniz",
-      "en": "Welcome, it is Kalandar time",
-      "ar": "أهلًا بكم في موسم كالاندار"
+    "hero": {
+      "tr": "Kalandar gecesi: Doğu Karadeniz'in eski takvime göre yılbaşısı",
+      "en": "“We have come to your door, we have greeted your home.” A verse from Kalandar night",
+      "ar": "«ها قد جئنا إلى بابكم، وسلّمنا على بيتكم.» من أبيات ليلة كالاندار"
     },
     "about": {
-      "tr": "Doğu Karadeniz'in eski takvime göre yılbaşısı, 13 Ocak'ı 14 Ocak'a bağlayan gece. Çaykara'da oyuncular kılık değiştirip kapı kapı gezer, horon oynar.",
-      "en": "Kalandar is New Year by the old calendar in Türkiye's Eastern Black Sea region, celebrated on the night of 13 January. In Çaykara, players in costume go from door to door and dance the horon.",
-      "ar": "كالاندار هو رأس السنة بالتقويم القديم في شرق البحر الأسود بتركيا، ويُحتفل به ليلة ١٣ إلى ١٤ يناير. في تشايكارا يتنكّر اللاعبون ويطوفون على البيوت ويرقصون الهورون."
+      "tr": "Kalandar, Doğu Karadeniz'in eski takvime göre yılbaşısıdır; 13 Ocak'ı 14 Ocak'a bağlayan gece kutlanır. Çaykara'da oyuncular kılık değiştirip kapı kapı gezer, horon oynar. Gece ilerleyince ateş yakar, topladıkları yiyecekleri birlikte yerler.",
+      "en": "Kalandar is New Year by the old calendar in Türkiye's Eastern Black Sea region, celebrated on the night of 13 January. In Çaykara, players in costume go from door to door and dance the horon. Later that night they light a fire and share the food they were given.",
+      "ar": "كالاندار هو رأس السنة بالتقويم القديم في شرق البحر الأسود بتركيا، ويُحتفل به ليلة ١٣ إلى ١٤ يناير. في تشايكارا يتنكّر اللاعبون ويطوفون على البيوت ويرقصون الهورون. وفي آخر الليل يوقدون نارًا ويتقاسمون ما جمعوه من طعام."
     },
     "mani_note": {
       "tr": "Kapı önünde söylenen Kalandar manisi",
       "en": "The verse sung at the door: “We have come to your door, we have greeted your home. If you do not take my greeting, I will not come to your door again.”",
       "ar": "أبيات تُقال عند الباب: «ها قد جئنا إلى بابكم، وسلّمنا على بيتكم. إن لم تقبلوا سلامي، فلن آتي إلى بابكم ثانية.»"
-    },
-    "products": {
-      "tr": "Menümüzdeki Karadeniz yemekleri",
-      "en": "Black Sea dishes on our menu",
-      "ar": "أطباق البحر الأسود في قائمتنا"
     }
   },
   "turkish_name": {

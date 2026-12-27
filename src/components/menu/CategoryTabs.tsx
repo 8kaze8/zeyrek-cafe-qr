@@ -1,13 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import clsx from "clsx";
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
 import { localName, type MenuSection } from "../../lib/menu";
+import { HouseIcon, KarakonciloIcon } from "./KalandarFigures";
 
 interface CategoryTabsProps {
   sections: MenuSection[];
   activeId: string | null;
   language: Language;
+  /** Kategoriler birer ev; Karakonçilo bulunulan evin önüne yürür. */
+  kalandar: boolean;
   onSelect: (categoryId: string) => void;
 }
 
@@ -16,9 +19,22 @@ export function CategoryTabs({
   sections,
   activeId,
   language,
+  kalandar,
   onSelect,
 }: CategoryTabsProps) {
   const stripRef = useRef<HTMLUListElement>(null);
+  const walkerRef = useRef<HTMLLIElement>(null);
+
+  // İlk evin de önünde bekler; konumu sekmenin ölçüsünden gelir.
+  useLayoutEffect(() => {
+    const walker = walkerRef.current;
+    const tab =
+      stripRef.current?.querySelector<HTMLElement>('[aria-current="true"]') ??
+      stripRef.current?.querySelector<HTMLElement>("button");
+    if (!walker || !tab) return;
+    const x = tab.offsetLeft + tab.offsetWidth / 2 + 12;
+    walker.style.transform = `translateX(${x}px)`;
+  }, [activeId, language, kalandar]);
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -43,9 +59,9 @@ export function CategoryTabs({
     <nav aria-label={translations.categories_label[language]}>
       <ul
         ref={stripRef}
-        className="scrollbar-hide flex overflow-x-auto px-2 lg:hidden"
+        className="scrollbar-hide relative flex overflow-x-auto px-2 lg:hidden"
       >
-        {sections.map(({ category }) => {
+        {sections.map(({ category }, i) => {
           const active = category.id === activeId;
           return (
             <li key={category.id} className="shrink-0">
@@ -54,17 +70,36 @@ export function CategoryTabs({
                 aria-current={active ? "true" : undefined}
                 onClick={() => onSelect(category.id)}
                 className={clsx(
-                  "h-11 min-w-[44px] whitespace-nowrap border-b-[3px] px-2 text-lg",
+                  "min-w-[44px] whitespace-nowrap border-b-[3px] px-2 text-lg",
+                  kalandar
+                    ? "flex h-[68px] min-w-[84px] flex-col items-center justify-end leading-[30px]"
+                    : "h-11",
                   active
-                    ? "border-kesan font-extrabold text-ink"
+                    ? "border-burada font-extrabold text-ink"
                     : "border-transparent font-medium text-moss"
                 )}
               >
+                {kalandar && (
+                  <HouseIcon
+                    variant={i}
+                    lit={active || (!activeId && i === 0)}
+                    className="h-[30px] w-11"
+                  />
+                )}
                 {localName(category, language)}
               </button>
             </li>
           );
         })}
+        {kalandar && (
+          <li
+            ref={walkerRef}
+            aria-hidden="true"
+            className="yuruyen pointer-events-none absolute left-0 top-1"
+          >
+            <KarakonciloIcon className="h-[34px] w-[30px]" />
+          </li>
+        )}
       </ul>
     </nav>
   );

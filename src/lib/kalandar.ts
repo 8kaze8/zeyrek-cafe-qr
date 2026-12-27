@@ -1,40 +1,39 @@
-import type { Product } from "../types/menu";
 import type { MenuSection } from "./menu";
 
 /**
- * Kalandar: Doğu Karadeniz'in eski takvime göre yılbaşısı, 13 Ocak'ı 14 Ocak'a
- * bağlayan gece. Menünün başındaki bölüm her yıl bu tarihler arasında görünür,
- * iki gün de dahildir (AA-GG, İstanbul saati). Tarihi değiştirmek için yalnızca
- * burayı düzenleyin.
+ * Kalandar tasarımı: açılıştaki gece sahnesi, gece renkleri, ev cepheli
+ * kategoriler ve sayfa sonundaki ateş. Bitirmek için `false` yapıp yayınlayın;
+ * menü gündüz hâline döner, ürünler aynı kalır.
  */
-const SEASON = { from: "01-01", to: "01-14" };
-const TIME_ZONE = "Europe/Istanbul";
+export const KALANDAR_ACIK = true;
 
-/** Önizleme: ?kalandar=1 tarihten bağımsız açar, ?kalandar=0 kapatır. */
+/** Önizleme: ?kalandar=1 açar, ?kalandar=0 kapatır. */
 export const KALANDAR_PARAM = "kalandar";
 
-/** Bölümde gösterilecek Karadeniz yemekleri. Menüde yoksa ya da pasifse çıkmaz. */
-const REGIONAL_PRODUCT_IDS = [
-  "-OSAiWnsbOe4Dhd5erMV", // Kuymak
-  "-ONyXVVjls4H2azvqtTb", // Akçaabat Köfte
-];
-
-export function isKalandar(preview: string | null, now = new Date()): boolean {
+export function isKalandar(preview: string | null): boolean {
   if (preview === "1") return true;
   if (preview === "0") return false;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIME_ZONE,
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((p) => p.type === type)?.value;
-  const today = `${part("month")}-${part("day")}`;
-  return today >= SEASON.from && today <= SEASON.to;
+  return KALANDAR_ACIK;
 }
 
-export function findRegionalProducts(sections: MenuSection[]): Product[] {
-  const products = sections.flatMap((s) => s.products);
-  return REGIONAL_PRODUCT_IDS.flatMap((id) =>
-    products.filter((p) => p.id === id)
-  );
+/** Yöre ağzıyla, her dilde aynen durur. Kaynak: karadeniz.gov.tr/torenler-8 */
+export const MANI = [
+  "İşte gelduk kapiniza",
+  "Selam verdik yapiniza",
+  "Selamumi almazsanız",
+  "Daha gelmem kapiniza",
+];
+
+/** Kalandar'da kendi kategorisinin başına geçen Karadeniz yemekleri. */
+const REGIONAL_PRODUCT_IDS = new Set([
+  "-OSAiWnsbOe4Dhd5erMV", // Kuymak
+  "-ONyXVVjls4H2azvqtTb", // Akçaabat Köfte
+]);
+
+export function regionalFirst(sections: MenuSection[]): MenuSection[] {
+  const rank = (id: string) => (REGIONAL_PRODUCT_IDS.has(id) ? 0 : 1);
+  return sections.map((section) => ({
+    ...section,
+    products: [...section.products].sort((a, b) => rank(a.id) - rank(b.id)),
+  }));
 }

@@ -1,58 +1,66 @@
 # Menü tasarım kuralı
 
-Misafir masada, telefonla, ürünü ve fiyatını saniyeler içinde bulur. Menü bir
-liste gibi okunur. Yönetim paneli bu kuralın dışındadır.
+Misafir masada, telefonla, ürünü ve fiyatını saniyeler içinde bulur. Yönetim
+paneli bu kuralın dışındadır.
+
+## Fikir: menüde Kalandar gezmek
+
+Uzungöl'de gece. Oyuncular kapı kapı gezer, her kategori bir evdir. Karakonçilo
+bulunulan evin önüne yürür, uğranan evin ışığı yanar. Gece ateş başında biter.
+
+Tek ayar: `src/lib/kalandar.ts` içinde `KALANDAR_ACIK`. `false` olunca menü
+gündüz hâline döner; ürünler, kartlar ve gezinti aynı kalır. Önizleme:
+`?kalandar=1` ve `?kalandar=0`.
 
 ## Renk: her birinin tek görevi var
 
-| Ad        | Görev                                      | Kaynak         |
-| --------- | ------------------------------------------ | -------------- |
-| mist      | sayfa zemini                               | Uzungöl sisi   |
-| dew, line | görsel kutusu ve üzerine gelme; ince ayraç | sisin koyusu   |
-| ink, moss | ana metin ve fiyat; ikincil metin          | ladin          |
-| reed      | arama kutusu ve düğme çerçevesi            | ladin          |
-| spruce    | bölüm çizgisi, dolu düğme, odak halkası    | ladin          |
-| valley    | yalnızca başlıktaki vadi                   | yamaç          |
-| cream     | koyu zeminde metin, keşan şeridi           | logo           |
-| kesan     | "buradasın" işareti ve keşan şeridi        | Trabzon keşanı |
+Değerler `src/index.css` içinde, gündüz ve gece için ayrı. Metin/zemin en az
+4.5:1.
 
-Tek vurgu rengi kesan'dır. Fiyatta, etikette, düğmede kullanılmaz.
+| Ad            | Görev                                           |
+| ------------- | ----------------------------------------------- |
+| mist, surface | sayfa zemini; arama kutusu ve pencere           |
+| dew, line     | görsel kutusu ve üzerine gelme; ince ayraç      |
+| ink, moss     | ana metin; ikincil metin                        |
+| reed          | arama kutusu ve düğme çerçevesi, metinde değil  |
+| spruce        | odak halkası, gündüz bölüm çizgisi              |
+| burada        | "buradasın" işareti: gündüz keşan, gece pencere |
+| fiyat         | fiyat: gündüz ink, gece pencere ışığı           |
+| cream, kesan  | logonun kremi, koyu zeminde metin; keşan şeridi |
+
+Gecede sıcak sarı yalnızca ışık, fiyat, seçili yer ve odaktır.
 
 ## Yazı
 
-Alegreya Sans, Arapçada Vazirmatn. İki kalınlık: 500 ve 800. Üç boy:
-
-- 24 px: bölüm başlığı, detayda ad ve fiyat
-- 18 px: ürün adı, fiyat (800), gezinti, arama
-- 16 px: açıklama, detayda ve aramada kategori adı
-
-Büyük harfli üst başlık yok.
+- Rakkas: yalnızca mani ve kategori adı. Latin ve Arap harfleri aynı elden.
+  "İ" yazı tipinde yoktu, kendi parçalarından eklendi.
+- Alegreya Sans, Arapçada Vazirmatn: geri kalan her şey, 500 ve 800.
+- Boylar: 32 kategori, 24 büyük kart ve detay, 18 ürün ve fiyat, 16 açıklama.
 
 ## Boşluk ve köşe
 
-- Boşluk 4 px'in katı: 4, 8, 12, 16, 24, 32, 64.
-- Köşe 6 px: görsel, düğme, kutu, pencere. Hap ve daire yok.
-- Gölge, degrade geçiş, bulanıklık yok. Keşan şeridi düz renkli çizgilerdir.
+- Boşluk 4 px'in katı. Köşe 6 px. Hap, gölge, bulanıklık, renk geçişi yok.
 
-## Yoğunluk (`src/lib/menu.ts`)
+## Ürün kartı
 
-- large: kahvaltı, ızgara, ana yemek. 128 px görsel, fiyat adın altında.
-- photo: diğer yiyecekler, meyve suyu, mojito. 96 px görsel.
-- line: kahve, çay, meşrubat, nargile, görselsiz kategori. Ad ve fiyat;
-  görsel varsa detayda.
+Görseller 1200x1200 kare, sıcak ışık, ahşap ya da taş yüzey. Yazı görselin
+altında durur, üstüne binmez. Ürün görselin ortasında olmalı: büyük kart
+kenarlardan kırpar.
 
-## Kalandar (1-14 Ocak)
+- large (kahvaltı, ızgara, ana yemek): ilk ürün büyük kart, kalanı kare.
+- photo (diğer yiyecekler, meyve suyu, mojito): kare kartlar.
+- line (kahve, çay, meşrubat, nargile, görselsiz kategori): ad ve fiyat.
 
-Ana tasarımın üstüne gelen tek bölüm: çizim, karşılama, mani, menüdeki
-Karadeniz yemekleri. Arama ve kategori şeridi hep üstünde kalır; pencere açmaz,
-hareket etmez. Tarih ve ürünler `src/lib/kalandar.ts` içinde, önizleme
-`?kalandar=1`.
+Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
 
-- Çizim düz renktir; kontur ve gölge yoktur. Mısır sarısı, ahşap ve ten rengi
-  yalnızca çizimde; kesan burada oyuncunun keşanıdır.
-- Mani yöre ağzıyla aynen yazılır. Menüde olmayan yemek, etkinlik, ikram yazılmaz.
+## Çizim ve hareket
+
+- Düz renk SVG; kontur, parıltı, sürekli kar yok. Oyuncular kaynağa uyar:
+  karadeniz.gov.tr/torenler-8.
+- Açılış bir kez oynar, üç saniyede biter, dokunmayı engellemez.
+  `prefers-reduced-motion` açıksa son hâliyle durur.
 
 ## Metin
 
-Yalnızca işe yarayan cümle. Slogan, emoji, "Yeni" hapı ve doğrulanmamış bilgi
-(tarih, ödül, malzeme, hikâye) yazılmaz. Yeni ürünler menü başında bir bölümdür.
+Mani yöre ağzıyla aynen yazılır. Menüde olmayan yemek, etkinlik, ikram, indirim
+yazılmaz. Slogan ve emoji yok.

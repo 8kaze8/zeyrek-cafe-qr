@@ -1,13 +1,9 @@
 import type { Category, Language, Product } from "../types/menu";
 
-/** Bir ürün eklendikten sonra kaç gün "yeni" sayılır. */
-const NEW_FOR_DAYS = 365;
-const MAX_NEW_ITEMS = 4;
-
 /**
  * Satır yoğunluğu. Yemeği misafir görerek seçer, çayı ve kolayı adından bilir.
- * - large: büyük görsel, fiyat adın altında (kahvaltı, ızgara, ana yemek)
- * - photo: küçük görsel (varsayılan; panelden eklenen yeni kategoriler de)
+ * - large: ilk yemek büyük kart, kalanı kare kart (kahvaltı, ızgara, ana yemek)
+ * - photo: kare kartlar (varsayılan; panelden eklenen yeni kategoriler de)
  * - line: yalnızca ad ve fiyat; görsel ürün detayında durur
  * Şemada böyle bir alan yok. Kategori adı panelden değişebildiği için kimlikle
  * eşlenir.
@@ -58,18 +54,6 @@ export function buildSections(
       ),
     }))
     .filter((section) => section.products.length > 0);
-}
-
-/** Son eklenen ürünler, en yenisi başta. Panelden ürün eklendikçe güncellenir. */
-export function findNewProducts(sections: MenuSection[]): Product[] {
-  const since = Date.now() - NEW_FOR_DAYS * 24 * 60 * 60 * 1000;
-  const addedAt = (p: Product) =>
-    typeof p.created_at === "number" ? p.created_at : 0;
-  return sections
-    .flatMap((s) => s.products)
-    .filter((p) => addedAt(p) > since)
-    .sort((a, b) => addedAt(b) - addedAt(a))
-    .slice(0, MAX_NEW_ITEMS);
 }
 
 /** "Şiş", "sis" ve "SIS" aynı sayılır; Arapça elif/te yazımları birleştirilir. */

@@ -47,7 +47,69 @@
   unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
 }
 
+/* Başlık yazısı: Latin ve Arap harfleri aynı elden. */
+/* Rakkas'ta "İ" yok; yazı tipinin kendi "I" harfi ve noktasından birleştirildi. */
+@font-face {
+  font-family: "Rakkas";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/rakkas-i-noktali.woff2") format("woff2");
+  unicode-range: U+0130;
+}
+@font-face {
+  font-family: "Rakkas";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/rakkas-latin-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E;
+}
+@font-face {
+  font-family: "Rakkas";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/rakkas-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-012F, U+0132-0151, U+0154-017F;
+}
+@font-face {
+  font-family: "Rakkas";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/rakkas-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 @layer base {
+  /* Gündüz */
+  :root {
+    --mist: 245 247 245;
+    --surface: 255 255 255;
+    --dew: 227 233 229;
+    --line: 211 220 214;
+    --reed: 123 140 132;
+    --moss: 76 95 87;
+    --ink: 21 36 31;
+    --spruce: 27 55 48;
+    --burada: 163 36 43;
+    --fiyat: 21 36 31;
+    --atlama: 112px;
+  }
+  /* Kalandar gecesi: soğuk gece, sıcak pencere */
+  :root[data-kalandar] {
+    --mist: 14 27 38;
+    --surface: 24 43 57;
+    --dew: 32 53 67;
+    --line: 44 68 82;
+    --reed: 125 149 161;
+    --moss: 180 195 202;
+    --ink: 247 236 223;
+    --spruce: 242 199 102;
+    --burada: 242 199 102;
+    --fiyat: 242 199 102;
+    --atlama: 146px;
+    color-scheme: dark;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -74,11 +136,11 @@
 
   /* Yapışkan çubuğun altında kalmasın. */
   .jump-target {
-    scroll-margin-top: 112px;
+    scroll-margin-top: var(--atlama);
   }
   @screen lg {
     .jump-target {
-      scroll-margin-top: 88px;
+      scroll-margin-top: calc(var(--atlama) - 36px);
     }
   }
 
@@ -86,7 +148,7 @@
     @apply sr-only;
   }
   .skip-link:focus {
-    @apply not-sr-only fixed start-2 top-2 z-30 rounded-md bg-white px-4 py-3 text-lg font-extrabold text-ink;
+    @apply not-sr-only fixed start-2 top-2 z-30 rounded-md bg-surface px-4 py-3 text-lg font-extrabold text-ink;
   }
 
   /* Alegreya'nın varsayılan rakamları eski usul; menüde düz rakam okunur.
@@ -113,6 +175,70 @@
       theme("colors.ink") 50px 56px,
       theme("colors.cream") 56px 58px
     );
+  }
+
+  /* Kategori başlığı: kar tutmuş saçak, altında ahşap duvar. */
+  .cephe {
+    @apply -mx-4 flex items-center justify-between gap-4 px-4 pb-3 pt-8 text-cream lg:mx-0 lg:rounded-b-md;
+    background:
+      url("./assets/kar-sacak.svg") repeat-x 0 -2px / 240px 30px,
+      repeating-linear-gradient(#6b4528 0 19px, #54351e 19px 21px);
+  }
+  .pencere {
+    fill: #1b2a33;
+    transition: fill 0.5s;
+  }
+  .pencere-yanik {
+    fill: #f2c766;
+  }
+  .yuruyen {
+    transition: transform 0.7s ease-in-out;
+  }
+
+  /* Açılış: köyün ışıkları yanar, oyuncular gelir, kapı açılır. Bir kez oynar. */
+  @media (prefers-reduced-motion: no-preference) {
+    .isik {
+      animation: yan 0.4s both;
+    }
+    .gezgin {
+      animation: gel 2.6s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+    }
+    .adim {
+      animation: adim 0.36s ease-in-out 7 alternate;
+    }
+    .adim-2 {
+      animation-delay: 0.18s;
+    }
+    .kapi-isigi {
+      animation: yan 0.5s 2.5s both;
+    }
+    .urun-karti img {
+      transition: transform 0.4s ease-out;
+    }
+    .urun-karti:hover img {
+      transform: scale(1.04);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pencere,
+    .yuruyen {
+      transition: none;
+    }
+  }
+  @keyframes yan {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes gel {
+    from {
+      transform: translateX(-420px);
+    }
+  }
+  @keyframes adim {
+    to {
+      transform: translateY(-5px);
+    }
   }
 
   .sheet {

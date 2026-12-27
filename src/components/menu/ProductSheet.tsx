@@ -34,6 +34,7 @@ export function ProductSheet({
           widths={[480, 800, 1100]}
           sizes="(min-width: 640px) 512px, 100vw"
           eager
+          className="aspect-square"
         />
       )}
       <div className="px-4 pb-8 pt-4">
@@ -50,7 +51,7 @@ export function ProductSheet({
           >
             {name}
           </h2>
-          <p className="price shrink-0 text-2xl font-extrabold">
+          <p className="price shrink-0 text-2xl font-extrabold text-fiyat">
             {formatPrice(product.price, language)}
           </p>
         </div>

@@ -47,7 +47,7 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="absolute end-3 top-3 flex h-11 w-11 items-center justify-center rounded-md border border-reed bg-white text-ink"
+          className="absolute end-3 top-3 flex h-11 w-11 items-center justify-center rounded-md border border-reed bg-surface text-ink"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

@@ -12,8 +12,8 @@ interface ProductImageProps {
   className?: string;
 }
 
-/** 4:3 kutuda ürün görseli. Önce küçültülmüş hâli, olmazsa aslı denenir; o da
- *  açılmazsa kutu boş zemin olarak kalır, sayfa kaymaz. */
+/** Oranı className ile verilen kutuda ürün görseli. Önce küçültülmüş hâli,
+ *  olmazsa aslı denenir; o da açılmazsa kutu boş zemin kalır, sayfa kaymaz. */
 export function ProductImage({
   url,
   alt,
@@ -28,9 +28,7 @@ export function ProductImage({
   const optimized = attempt === "optimized";
 
   return (
-    <span
-      className={clsx("block aspect-[4/3] overflow-hidden bg-dew", className)}
-    >
+    <span className={clsx("block overflow-hidden bg-dew", className)}>
       {attempt !== "failed" && (
         <img
           src={
@@ -41,7 +39,7 @@ export function ProductImage({
           srcSet={optimized ? imageSrcSet(url, widths) : undefined}
           sizes={sizes}
           width={400}
-          height={300}
+          height={400}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           decoding="async"

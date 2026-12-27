@@ -3,18 +3,25 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      // Menünün renkleri: Uzungöl (sis, ladin), logo (krem) ve Trabzon
-      // keşanı (kırmızı). Metin/zemin çiftleri en az 4.5:1 karşıtlık verir.
+      // Menünün renkleri. Gündüz ve Kalandar gecesi değerleri src/index.css'te;
+      // görevleri TASARIM.md'de. Metin/zemin çiftleri en az 4.5:1.
       colors: {
-        mist: "#f5f7f5", // sayfa zemini
-        dew: "#e3e9e5", // görsel kutusu, iskelet
-        line: "#d3dcd6", // ince ayraç
-        reed: "#7b8c84", // form çerçevesi
-        moss: "#4c5f57", // ikincil metin
-        ink: "#15241f", // ana metin
-        spruce: "#1b3730", // bölüm çizgisi, dolu düğme, odak halkası
-        valley: "#3a675b", // başlıktaki gökyüzü
-        kesan: "#a3242b", // "buradasın" işareti ve keşan şeridi, başka yerde yok
+        ...Object.fromEntries(
+          [
+            "mist",
+            "surface",
+            "dew",
+            "line",
+            "reed",
+            "moss",
+            "ink",
+            "spruce",
+            "burada",
+            "fiyat",
+          ].map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`])
+        ),
+        valley: "#3a675b", // gündüz başlığındaki gökyüzü
+        kesan: "#a3242b", // Trabzon keşanı
         cream: "#f5e8da", // logonun kremi; koyu zeminde metin
         // Yönetim paneli
         accent: {
@@ -23,6 +30,7 @@ export default {
         },
       },
       fontFamily: {
+        display: ["Rakkas", "Georgia", "serif"],
         menu: [
           '"Alegreya Sans"',
           "Vazirmatn",

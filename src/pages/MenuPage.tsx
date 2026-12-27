@@ -13,22 +13,16 @@ import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
-import { KalandarSection } from "../components/menu/KalandarSection";
+import { KalandarFire } from "../components/menu/KalandarFire";
 import { MenuHeader } from "../components/menu/MenuHeader";
-import { ProductImage } from "../components/menu/ProductImage";
+import { ProductCard } from "../components/menu/ProductCard";
 import { ProductRow } from "../components/menu/ProductRow";
 import { ProductSheet } from "../components/menu/ProductSheet";
 import { Sheet } from "../components/menu/Sheet";
 import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
-import { formatPrice } from "../lib/format";
-import {
-  findRegionalProducts,
-  isKalandar,
-  KALANDAR_PARAM,
-} from "../lib/kalandar";
+import { isKalandar, KALANDAR_PARAM, regionalFirst } from "../lib/kalandar";
 import {
   buildSections,
-  findNewProducts,
   localName,
   rowDensity,
   searchSections,
@@ -110,20 +104,20 @@ export function MenuPage() {
     };
   }, [language]);
 
-  const sections = useMemo(
-    () => (data ? buildSections(data.categories, data.products) : []),
-    [data]
-  );
-  const newProducts = useMemo(() => findNewProducts(sections), [sections]);
-  const kalandarPreview = searchParams.get(KALANDAR_PARAM);
-  const kalandar = useMemo(
-    () => isKalandar(kalandarPreview),
-    [kalandarPreview]
-  );
-  const regionalProducts = useMemo(
-    () => findRegionalProducts(sections),
-    [sections]
-  );
+  const kalandar = isKalandar(searchParams.get(KALANDAR_PARAM));
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-kalandar", kalandar);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", kalandar ? "#1d4058" : "#3a675b");
+    return () => root.removeAttribute("data-kalandar");
+  }, [kalandar]);
+
+  const sections = useMemo(() => {
+    const built = data ? buildSections(data.categories, data.products) : [];
+    return kalandar ? regionalFirst(built) : built;
+  }, [data, kalandar]);
   const searching = query.trim() !== "";
   const results = useMemo(
     () => searchSections(sections, query),
@@ -140,7 +134,7 @@ export function MenuPage() {
     const update = () => {
       frame = 0;
       const root = document.documentElement;
-      const line = (barRef.current?.offsetHeight ?? 0) + 24;
+      const line = (barRef.current?.offsetHeight ?? 0) + 48;
       let current: string | null = null;
       for (const { category } of sections) {
         const heading = document.getElementById(headingId(category.id));
@@ -209,6 +203,12 @@ export function MenuPage() {
     : undefined;
   const openedProduct = openSection?.products.find((p) => p.id === openId);
 
+  // Uğranan evlerin ışığı yanar; ilk ev baştan yanıktır.
+  const activeIndex = Math.max(
+    0,
+    sections.findIndex((s) => s.category.id === activeId)
+  );
+
   const listClass = "grid lg:grid-cols-2 lg:gap-x-8";
 
   return (
@@ -216,7 +216,11 @@ export function MenuPage() {
       <a href="#menu" className="skip-link">
         {translations.skip_to_menu[language]}
       </a>
-      <MenuHeader language={language} onLanguageChange={setLanguage} />
+      <MenuHeader
+        language={language}
+        kalandar={kalandar}
+        onLanguageChange={setLanguage}
+      />
 
       <div
         ref={barRef}
@@ -243,7 +247,7 @@ export function MenuPage() {
                 aria-label={translations.search_label[language]}
                 placeholder={translations.search_label[language]}
                 className={clsx(
-                  "h-11 w-full rounded-md border border-reed bg-white ps-10 text-lg text-ink placeholder:text-moss",
+                  "h-11 w-full rounded-md border border-reed bg-surface ps-10 text-lg text-ink placeholder:text-moss",
                   query ? "pe-11" : "pe-2"
                 )}
               />
@@ -266,18 +270,24 @@ export function MenuPage() {
               onClick={() => setIndexOpen(true)}
               disabled={sections.length === 0}
               aria-haspopup="dialog"
-              className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-reed bg-white px-3 text-lg font-medium lg:hidden"
+              className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-reed bg-surface px-3 text-lg font-medium lg:hidden"
             >
               <LayoutList className="h-5 w-5" aria-hidden="true" />
               {translations.categories_label[language]}
             </button>
           </div>
-          <div className="min-h-[44px] lg:hidden">
+          <div
+            className={clsx(
+              "lg:hidden",
+              kalandar ? "min-h-[68px]" : "min-h-[44px]"
+            )}
+          >
             {sections.length > 0 && (
               <CategoryTabs
                 sections={sections}
                 activeId={activeId}
                 language={language}
+                kalandar={kalandar}
                 onSelect={goToCategory}
               />
             )}
@@ -295,6 +305,7 @@ export function MenuPage() {
               sections={sections}
               activeId={activeId}
               language={language}
+              kalandar={kalandar}
               onSelect={goToCategory}
             />
           </nav>
@@ -327,7 +338,7 @@ export function MenuPage() {
               <button
                 type="button"
                 onClick={load}
-                className="mt-4 h-12 rounded-md bg-spruce px-6 text-lg font-extrabold text-cream"
+                className="mt-4 h-12 rounded-md bg-ink px-6 text-lg font-extrabold text-mist"
               >
                 {translations.retry[language]}
               </button>
@@ -347,7 +358,6 @@ export function MenuPage() {
                   key={product.id}
                   product={product}
                   language={language}
-                  density="photo"
                   categoryName={localName(category, language)}
                   onOpen={openProduct}
                 />
@@ -368,80 +378,64 @@ export function MenuPage() {
             </div>
           )}
 
-          {!searching && kalandar && sections.length > 0 && (
-            <KalandarSection
-              products={regionalProducts}
-              language={language}
-              listClass={listClass}
-              onOpen={openProduct}
-            />
-          )}
-
-          {!searching && newProducts.length > 0 && (
-            <section aria-labelledby="yeni-gelenler" className="pt-6">
-              <h2 id="yeni-gelenler" className="text-2xl font-extrabold">
-                {translations.new_items[language]}
-              </h2>
-              <ul className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {newProducts.map((product) => (
-                  <li key={product.id}>
-                    <button
-                      type="button"
-                      onClick={() => openProduct(product)}
-                      className="flex w-full flex-col text-start"
-                    >
-                      {product.image_url && (
-                        <ProductImage
-                          url={product.image_url}
-                          alt=""
-                          widths={[240, 400, 600]}
-                          sizes="(min-width: 1024px) 280px, 50vw"
-                          eager
-                          className="mb-2 w-full rounded-md"
-                        />
-                      )}
-                      <span className="text-lg font-medium leading-snug">
-                        {localName(product, language)}
-                      </span>
-                      <span className="price text-lg font-extrabold">
-                        {formatPrice(product.price, language)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
           {!searching &&
-            sections.map(({ category, products }) => (
-              <section
-                key={category.id}
-                aria-labelledby={headingId(category.id)}
-                className="pt-8"
-              >
-                <h2
-                  id={headingId(category.id)}
-                  tabIndex={-1}
-                  className="jump-target border-b-2 border-spruce pb-2 text-2xl font-extrabold leading-tight outline-none"
+            sections.map((section, i) => {
+              const { category, products } = section;
+              const density = rowDensity(section);
+              return (
+                <section
+                  key={category.id}
+                  aria-labelledby={headingId(category.id)}
+                  className={kalandar ? "pt-10 first-of-type:pt-0" : "pt-8"}
                 >
-                  {localName(category, language)}
-                </h2>
-                <ul className={listClass}>
-                  {products.map((product) => (
-                    <ProductRow
-                      key={product.id}
-                      product={product}
-                      language={language}
-                      density={rowDensity({ category, products })}
-                      onOpen={openProduct}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
+                  <div className={kalandar ? "cephe" : undefined}>
+                    <h2
+                      id={headingId(category.id)}
+                      tabIndex={-1}
+                      className={clsx(
+                        "jump-target min-w-0 font-display text-[32px] leading-tight outline-none",
+                        !kalandar && "border-b-2 border-spruce pb-1"
+                      )}
+                    >
+                      {localName(category, language)}
+                    </h2>
+                    {kalandar && <Windows lit={i <= activeIndex} />}
+                  </div>
+                  {density === "line" ? (
+                    <ul className={listClass}>
+                      {products.map((product) => (
+                        <ProductRow
+                          key={product.id}
+                          product={product}
+                          language={language}
+                          onOpen={openProduct}
+                        />
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 pt-4 lg:grid-cols-4">
+                      {products.map((product, n) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          language={language}
+                          lead={
+                            n === 0 &&
+                            (density === "large" || products.length === 1)
+                          }
+                          tall={products.length >= 5}
+                          onOpen={openProduct}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
         </main>
       </div>
+
+      {kalandar && data && !searching && <KalandarFire language={language} />}
 
       {indexOpen && (
         <Sheet
@@ -457,6 +451,7 @@ export function MenuPage() {
               sections={sections}
               activeId={activeId}
               language={language}
+              kalandar={kalandar}
               onSelect={goToCategory}
               className="mt-4 grid grid-cols-2 gap-x-2"
             />
@@ -477,6 +472,23 @@ export function MenuPage() {
   );
 }
 
+/** Ev cephesindeki iki pencere. */
+function Windows({ lit }: { lit: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 76 36"
+      className="h-9 w-[76px] shrink-0"
+      aria-hidden="true"
+    >
+      <path fill="#3d2514" d="M0 0h34v36H0zM42 0h34v36H42z" />
+      <path
+        className={clsx("pencere", lit && "pencere-yanik")}
+        d="M4 4h11v12H4zM19 4h11v12H19zM4 20h11v12H4zM19 20h11v12H19zM46 4h11v12H46zM61 4h11v12H61zM46 20h11v12H46zM61 20h11v12H61z"
+      />
+    </svg>
+  );
+}
+
 function MenuSkeleton({ language }: { language: Language }) {
   return (
     <div role="status" className="pt-8">
@@ -489,7 +501,7 @@ function MenuSkeleton({ language }: { language: Language }) {
         >
           <div className="h-5 flex-1 rounded-md bg-dew" />
           <div className="h-5 w-14 rounded-md bg-dew" />
-          <div className="aspect-[4/3] w-24 rounded-md bg-dew" />
+          <div className="aspect-square w-24 rounded-md bg-dew" />
         </div>
       ))}
     </div>
