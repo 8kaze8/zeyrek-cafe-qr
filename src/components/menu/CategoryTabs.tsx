@@ -54,7 +54,7 @@ export function CategoryTabs({
                 aria-current={active ? "true" : undefined}
                 onClick={() => onSelect(category.id)}
                 className={clsx(
-                  "h-11 whitespace-nowrap border-b-[3px] px-2.5 text-lg",
+                  "h-11 min-w-[44px] whitespace-nowrap border-b-[3px] px-2 text-lg",
                   active
                     ? "border-kesan font-extrabold text-ink"
                     : "border-transparent font-medium text-moss"

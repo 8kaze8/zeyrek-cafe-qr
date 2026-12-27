@@ -10,9 +10,9 @@
     "ar": "تعذّر تحميل القائمة. تحقّق من اتصالك."
   },
   "page_title": {
-    "tr": "Zeyrek Cafe — Menü",
-    "en": "Zeyrek Cafe — Menu",
-    "ar": "Zeyrek Cafe — القائمة"
+    "tr": "Zeyrek Cafe Menü",
+    "en": "Zeyrek Cafe Menu",
+    "ar": "Zeyrek Cafe القائمة"
   },
   "language_label": {
     "tr": "Dil",
@@ -26,7 +26,7 @@
   },
   "search_label": {
     "tr": "Menüde ara",
-    "en": "Search the menu",
+    "en": "Search menu",
     "ar": "ابحث في القائمة"
   },
   "search_clear": {
@@ -58,11 +58,6 @@
     "tr": "Yeni gelenler",
     "en": "New on the menu",
     "ar": "جديد في القائمة"
-  },
-  "new_badge": {
-    "tr": "Yeni",
-    "en": "New",
-    "ar": "جديد"
   },
   "turkish_name": {
     "tr": "Türkçe adı",

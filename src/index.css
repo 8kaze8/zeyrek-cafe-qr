@@ -60,7 +60,7 @@
 
 @layer components {
   .menu :focus-visible {
-    outline: 3px solid theme("colors.lake");
+    outline: 3px solid theme("colors.spruce");
     outline-offset: 2px;
   }
   .menu header :focus-visible {
@@ -101,7 +101,7 @@
 
   /* Trabzon keşanı: kırmızı zeminde siyah ve krem çözgü şeritleri. */
   .kesan-band {
-    height: 10px;
+    height: 8px;
     background: repeating-linear-gradient(
       90deg,
       theme("colors.kesan") 0 34px,
@@ -116,7 +116,7 @@
   }
 
   .sheet {
-    @apply m-0 mt-auto max-h-[88vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-xl bg-mist p-0 text-ink;
+    @apply m-0 mt-auto max-h-[88vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-md bg-mist p-0 text-ink;
     max-height: 88dvh;
   }
   .sheet::backdrop {
@@ -124,7 +124,7 @@
   }
   @screen sm {
     .sheet {
-      @apply m-auto max-w-lg rounded-xl;
+      @apply m-auto max-w-lg rounded-md;
     }
   }
   @media (prefers-reduced-motion: no-preference) {

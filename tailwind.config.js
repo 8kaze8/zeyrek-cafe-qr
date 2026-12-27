@@ -3,7 +3,7 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      // Menünün renkleri: Uzungöl (sis, ladin, göl), logo (krem) ve Trabzon
+      // Menünün renkleri: Uzungöl (sis, ladin), logo (krem) ve Trabzon
       // keşanı (kırmızı). Metin/zemin çiftleri en az 4.5:1 karşıtlık verir.
       colors: {
         mist: "#f5f7f5", // sayfa zemini
@@ -12,11 +12,10 @@ export default {
         reed: "#7b8c84", // form çerçevesi
         moss: "#4c5f57", // ikincil metin
         ink: "#15241f", // ana metin
-        spruce: "#1b3730",
+        spruce: "#1b3730", // bölüm çizgisi, dolu düğme, odak halkası
         valley: "#3a675b", // başlıktaki gökyüzü
-        lake: "#1c6474", // odak halkası
-        kesan: "#a3242b",
-        cream: "#f5e8da",
+        kesan: "#a3242b", // "buradasın" işareti ve keşan şeridi, başka yerde yok
+        cream: "#f5e8da", // logonun kremi; koyu zeminde metin
         // Yönetim paneli
         accent: {
           DEFAULT: "#4fa3e3",

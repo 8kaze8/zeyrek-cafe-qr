@@ -24,6 +24,7 @@ import {
   buildSections,
   findNewProducts,
   localName,
+  rowDensity,
   searchSections,
 } from "../lib/menu";
 import { readMenuCache, writeMenuCache, type MenuData } from "../lib/menuCache";
@@ -108,10 +109,6 @@ export function MenuPage() {
     [data]
   );
   const newProducts = useMemo(() => findNewProducts(sections), [sections]);
-  const newIds = useMemo(
-    () => new Set(newProducts.map((p) => p.id)),
-    [newProducts]
-  );
   const searching = query.trim() !== "";
   const results = useMemo(
     () => searchSections(sections, query),
@@ -190,7 +187,7 @@ export function MenuPage() {
     : undefined;
   const openedProduct = openSection?.products.find((p) => p.id === openId);
 
-  const listClass = "grid lg:grid-cols-2 lg:gap-x-10";
+  const listClass = "grid lg:grid-cols-2 lg:gap-x-8";
 
   return (
     <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
@@ -204,7 +201,7 @@ export function MenuPage() {
         className="sticky top-0 z-20 border-b border-line bg-mist"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="flex gap-2 px-4 pt-2 lg:max-w-[720px] lg:py-3 lg:ps-[280px]">
+          <div className="flex gap-2 px-4 pt-2 lg:max-w-[720px] lg:py-3 lg:ps-[272px]">
             <div role="search" className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute start-3 top-3 h-5 w-5 text-moss"
@@ -266,11 +263,11 @@ export function MenuPage() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl gap-10 px-4">
+      <div className="mx-auto flex max-w-6xl gap-8 px-4">
         {sections.length > 0 && (
           <nav
             aria-label={translations.categories_label[language]}
-            className="sticky top-[69px] hidden max-h-[calc(100vh-69px)] w-56 shrink-0 self-start overflow-y-auto py-5 lg:block"
+            className="sticky top-[69px] hidden max-h-[calc(100vh-69px)] w-56 shrink-0 self-start overflow-y-auto py-6 lg:block"
           >
             <CategoryIndex
               sections={sections}
@@ -287,7 +284,7 @@ export function MenuPage() {
           tabIndex={-1}
           className="jump-target min-w-0 flex-1 pb-16 outline-none"
         >
-          <p role="status" className={searching ? "pt-5 text-moss" : "sr-only"}>
+          <p role="status" className={searching ? "pt-4 text-moss" : "sr-only"}>
             {searching &&
               results.length > 0 &&
               translations.search_count[language].replace(
@@ -328,8 +325,7 @@ export function MenuPage() {
                   key={product.id}
                   product={product}
                   language={language}
-                  isNew={newIds.has(product.id)}
-                  reserveImage
+                  density="photo"
                   categoryName={localName(category, language)}
                   onOpen={openProduct}
                 />
@@ -339,7 +335,7 @@ export function MenuPage() {
 
           {data && searching && results.length === 0 && (
             <div role="status" className="py-12">
-              <p className="text-xl font-extrabold [overflow-wrap:anywhere]">
+              <p className="text-lg font-extrabold [overflow-wrap:anywhere]">
                 {translations.search_empty[language].replace("{query}", () =>
                   query.trim()
                 )}
@@ -376,7 +372,7 @@ export function MenuPage() {
                       <span className="text-lg font-medium leading-snug">
                         {localName(product, language)}
                       </span>
-                      <span className="price text-xl font-extrabold">
+                      <span className="price text-lg font-extrabold">
                         {formatPrice(product.price, language)}
                       </span>
                     </button>
@@ -406,8 +402,7 @@ export function MenuPage() {
                       key={product.id}
                       product={product}
                       language={language}
-                      isNew={newIds.has(product.id)}
-                      reserveImage={products.some((p) => p.image_url)}
+                      density={rowDensity({ category, products })}
                       onOpen={openProduct}
                     />
                   ))}
@@ -423,7 +418,7 @@ export function MenuPage() {
           closeLabel={translations.close_button[language]}
           onClose={() => setIndexOpen(false)}
         >
-          <div className="px-4 pb-8 pt-5">
+          <div className="px-4 pb-8 pt-4">
             <h2 className="pe-14 text-2xl font-extrabold">
               {translations.categories_label[language]}
             </h2>
@@ -432,7 +427,7 @@ export function MenuPage() {
               activeId={activeId}
               language={language}
               onSelect={goToCategory}
-              className="mt-5 grid grid-cols-2 gap-x-2"
+              className="mt-4 grid grid-cols-2 gap-x-2"
             />
           </div>
         </Sheet>
@@ -455,14 +450,14 @@ function MenuSkeleton({ language }: { language: Language }) {
   return (
     <div role="status" className="pt-8">
       <span className="sr-only">{translations.menu_loading[language]}</span>
-      <div className="h-7 w-40 rounded bg-dew" />
+      <div className="h-8 w-40 rounded-md bg-dew" />
       {Array.from({ length: 7 }, (_, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 border-b border-line py-2.5"
+          className="flex items-center gap-3 border-b border-line py-3"
         >
-          <div className="h-5 flex-1 rounded bg-dew" />
-          <div className="h-5 w-14 rounded bg-dew" />
+          <div className="h-5 flex-1 rounded-md bg-dew" />
+          <div className="h-5 w-14 rounded-md bg-dew" />
           <div className="aspect-[4/3] w-24 rounded-md bg-dew" />
         </div>
       ))}

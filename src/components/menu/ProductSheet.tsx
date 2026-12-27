@@ -36,7 +36,7 @@ export function ProductSheet({
           eager
         />
       )}
-      <div className="px-5 pb-8 pt-5">
+      <div className="px-4 pb-8 pt-4">
         <p className={product.image_url ? "text-moss" : "pe-14 text-moss"}>
           {categoryName}
         </p>

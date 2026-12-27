@@ -29,7 +29,7 @@ export function CategoryIndex({
               aria-current={active ? "true" : undefined}
               onClick={() => onSelect(category.id)}
               className={clsx(
-                "min-h-[44px] w-full border-s-[3px] px-3 py-1.5 text-start text-lg leading-tight hover:text-ink",
+                "min-h-[44px] w-full border-s-[3px] px-3 py-2 text-start text-lg leading-tight hover:text-ink",
                 active
                   ? "border-kesan font-extrabold text-ink"
                   : "border-transparent font-medium text-moss"
