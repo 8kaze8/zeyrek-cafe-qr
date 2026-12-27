@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -24,7 +26,13 @@ import { ProductRow } from "../components/menu/ProductRow";
 import { ProductSheet } from "../components/menu/ProductSheet";
 import { Sheet } from "../components/menu/Sheet";
 import { loadCategories, loadProducts } from "../lib/earlyMenu";
-import { isKalandar, KALANDAR_PARAM, regionalFirst } from "../lib/kalandar";
+import {
+  IKRAM_PARAM,
+  ikramMode,
+  isKalandar,
+  KALANDAR_PARAM,
+  regionalFirst,
+} from "../lib/kalandar";
 import {
   buildSections,
   localName,
@@ -34,10 +42,17 @@ import {
 import { readMenuCache, writeMenuCache, type MenuData } from "../lib/menuCache";
 import type { Language, Product } from "../types/menu";
 
+/** Yalnız ikram açıkken iner; inmezse menü onsuz çalışır. */
+const KarakonciloIkram = lazy(() =>
+  import("../components/menu/KarakonciloIkram").catch(() => ({
+    default: () => <></>,
+  }))
+);
+
 const LANGUAGE_KEY = "selectedLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
-type Panel = "dil" | "kategori";
+type Panel = "dil" | "kategori" | "karakoncilo";
 
 function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
@@ -173,6 +188,7 @@ export function MenuPage() {
   }, [language]);
 
   const kalandar = isKalandar(searchParams.get(KALANDAR_PARAM));
+  const ikram = ikramMode(kalandar, searchParams.get(IKRAM_PARAM));
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.toggleAttribute("data-kalandar", kalandar);
@@ -392,6 +408,30 @@ export function MenuPage() {
         </div>
       </div>
 
+      {ikram && sections.length > 0 && (
+        <Suspense fallback={null}>
+          <KarakonciloIkram
+            mode={ikram}
+            language={language}
+            busy={
+              searching ||
+              panel === "dil" ||
+              panel === "kategori" ||
+              !!openedProduct
+            }
+            open={panel === "karakoncilo"}
+            onOpen={() => openPanel("karakoncilo")}
+            onClose={() =>
+              goBack(() => {
+                // Davet gittiyse klavye odağı sayfanın başına düşmesin.
+                if (document.activeElement === document.body)
+                  menuRef.current?.focus({ preventScroll: true });
+              })
+            }
+          />
+        </Suspense>
+      )}
+
       <div className="kenar mx-auto flex max-w-6xl gap-8">
         {sections.length > 0 && (
           <nav
@@ -540,7 +580,11 @@ export function MenuPage() {
                       {localName(category, language)}
                     </h2>
                     {kalandar && (
-                      <HouseWindows index={i} lit={i <= activeIndex} />
+                      <HouseWindows
+                        index={i}
+                        lit={i <= activeIndex}
+                        quiet={ikram !== null}
+                      />
                     )}
                   </div>
                   <div>

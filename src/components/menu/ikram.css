@@ -1,0 +1,121 @@
+/* Karakoncilo'nun daveti ve ikram ekranı. Yalnız ikram açıkken iner. */
+
+/* Fiyat sütunu ve kategori gezinmesi açık kalır: telefonda fotoğraf tarafında,
+   geniş ekranda ikinci sütunun başında durur. */
+.davet {
+  position: fixed;
+  z-index: 10;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  inset-inline-start: 0;
+  display: flex;
+  /* Yazı büyütülünce figür balonun üstüne geçer, balon daralmaz. */
+  flex-wrap: wrap;
+  align-items: flex-end;
+  width: min(20rem, 100vw - 96px);
+  pointer-events: none;
+}
+.davet-figur {
+  flex: none;
+  width: 68px;
+  height: 80px;
+  margin-inline: -10px -4px;
+}
+.davet-balon {
+  display: flex;
+  flex: 1 1 8.5rem;
+  min-width: 0;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+/* Çok büyütülmüş yazıda balon menüyü örtmesin; pencere içi sınırsız büyür. */
+.davet-balon button {
+  font-size: min(1rem, 24px);
+}
+.davet-balon button:first-child {
+  padding-block: 8px;
+  padding-inline: 12px 0;
+}
+.davet-balon button:last-child:not(:first-child) {
+  width: 44px;
+  height: 44px;
+}
+@media (min-width: 1024px) {
+  .davet {
+    inset-inline-start: calc(50% + 144px);
+    width: 17.5rem;
+  }
+}
+
+[data-karakoncilo] .karakoncilo {
+  visibility: hidden;
+}
+[data-karakoncilo] :is(.davet, .ikram-sahne) .karakoncilo {
+  visibility: visible;
+}
+
+.ikram-sahne {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 0.75rem;
+  background: #1c435c;
+}
+
+.basili-tut {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.basili-tut::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--dew));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir="rtl"] .basili-tut::before {
+  transform-origin: right;
+}
+.basili-tut[data-basili]::before {
+  transform: none;
+  transition: transform var(--tut) linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .davet {
+    --kenar: -110%;
+    animation: davet-gel 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  [dir="rtl"] .davet {
+    --kenar: 110%;
+  }
+  .davet .ziller,
+  .gezer .ziller {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: zil 0.15s ease-in-out 9 alternate;
+  }
+  .gezer svg {
+    animation: ikram-gez 2.4s ease-in-out infinite alternate;
+  }
+  .gezer .ziller {
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes davet-gel {
+  from {
+    transform: translateX(var(--kenar));
+  }
+}
+@keyframes ikram-gez {
+  from {
+    transform: translateX(-90px) rotate(-3deg);
+  }
+  to {
+    transform: translateX(90px) rotate(3deg);
+  }
+}

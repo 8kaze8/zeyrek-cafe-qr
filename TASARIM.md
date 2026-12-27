@@ -67,7 +67,20 @@ Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
 ## Metin
 
 Mani yöre ağzıyla aynen yazılır. Menüde olmayan yemek, etkinlik, ikram, indirim
-yazılmaz. Slogan ve emoji yok.
+yazılmaz. Slogan ve emoji yok. Tek istisna Karakoncilo ikramıdır.
+
+## Karakoncilo ikramı
+
+Anahtar `src/lib/kalandar.ts` içinde `KARAKONCILO_IKRAM`, varsayılan kapalı.
+Kural metni, kapsam, sorular ve süreler `src/lib/ikram.ts` içindedir. Kalandar
+kapalıysa ikram da kapalıdır.
+
+- `?ikram=1` önizler ve "Deneme" yazar. `?ikram=yeni` denemenin günlük hakkını
+  her açılışta siler.
+- Davet fiyat sütununu ve kategori gezinmesini kapatmaz, odağı almaz.
+- Ekranda tek Karakoncilo olur: davet gelince sahnedeki ve şeritteki çekilir,
+  pencere sürprizi o açılışta oynamaz.
+- Günlük hak cihazda durur. Gizli sekme ya da site verisini silmek onu aşar.
 
 ## Kalandar çizimleri
 

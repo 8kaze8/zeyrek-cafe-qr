@@ -48,7 +48,7 @@ export function KarakonciloHead({ small }: { small?: boolean }) {
 export function Karakoncilo({ small }: { small?: boolean }) {
   const post = small ? C.KUCUK : C.POST;
   return (
-    <g>
+    <g className="karakoncilo">
       {/* Yırtık pantolon. */}
       <path
         fill="#17110d"

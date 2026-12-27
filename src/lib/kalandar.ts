@@ -16,6 +16,27 @@ export function isKalandar(preview: string | null): boolean {
   return KALANDAR_ACIK;
 }
 
+/**
+ * Karakoncilo'nun sorusu ve bilene ikram. Kafe çalışanları haberdar olmadan
+ * açılmaz. Kural metni ve kapsam: src/lib/ikram.ts. Kalandar kapalıysa bu da
+ * kapalıdır.
+ */
+export const KARAKONCILO_IKRAM = false;
+
+/** Önizleme: ?ikram=1 "Deneme" yazısıyla açar, ?ikram=yeni günlük hakkı da siler. */
+export const IKRAM_PARAM = "ikram";
+export type IkramMode = "canli" | "deneme" | "deneme-yeni";
+
+export function ikramMode(
+  kalandar: boolean,
+  preview: string | null
+): IkramMode | null {
+  if (!kalandar) return null;
+  if (preview === "1") return "deneme";
+  if (preview === "yeni") return "deneme-yeni";
+  return KARAKONCILO_IKRAM ? "canli" : null;
+}
+
 /** Yöre ağzıyla, her dilde aynen durur. Kaynak: karadeniz.gov.tr/torenler-8 */
 export const MANI = [
   "İşte gelduk kapiniza",

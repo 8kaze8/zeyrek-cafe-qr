@@ -9,16 +9,26 @@ let visited = false;
 const FIRST_HOUSE = 2;
 
 /** Kategori evinin pencereleri. Birinde ışık söner, karanlıkta iki göz kalır. */
-export function HouseWindows({ index, lit }: { index: number; lit: boolean }) {
+export function HouseWindows({
+  index,
+  lit,
+  quiet,
+}: {
+  index: number;
+  lit: boolean;
+  /** Karakoncilo bu açılışta soru soracak; pencerede ayrıca görünmez. */
+  quiet?: boolean;
+}) {
   // Azaltılmış harekette Karakonçilo üçüncü evin penceresinde kıpırdamadan durur.
   const [guest, setGuest] = useState(
-    () => index === FIRST_HOUSE && reducedMotion()
+    () => !quiet && index === FIRST_HOUSE && reducedMotion()
   );
   const ref = usePauseOffscreen<SVGSVGElement>(guest);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || index < FIRST_HOUSE || visited || reducedMotion()) return;
+    if (quiet || !element || index < FIRST_HOUSE || visited || reducedMotion())
+      return;
     let timer = 0;
     const bar =
       document.querySelector<HTMLElement>(".cubuk")?.offsetHeight ?? 0;
@@ -42,7 +52,7 @@ export function HouseWindows({ index, lit }: { index: number; lit: boolean }) {
       clearTimeout(timer);
       observer.disconnect();
     };
-  }, [index, ref]);
+  }, [index, quiet, ref]);
 
   return (
     <svg
