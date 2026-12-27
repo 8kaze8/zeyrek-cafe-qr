@@ -1,17 +1,25 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
+import clsx from "clsx";
 import { X } from "lucide-react";
 
 interface SheetProps {
   label: string;
   closeLabel: string;
   onClose: () => void;
+  className?: string;
   children: ReactNode;
 }
 
 /** Telefonda alttan açılan, geniş ekranda ortalanan pencere. Odak hapsi, Escape
  *  ve odağın geri dönmesi tarayıcının <dialog> öğesinden gelir. */
-export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
+export function Sheet({
+  label,
+  closeLabel,
+  onClose,
+  className,
+  children,
+}: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -48,7 +56,7 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="sheet"
+      className={clsx("sheet", className)}
     >
       <div className="relative">
         {children}

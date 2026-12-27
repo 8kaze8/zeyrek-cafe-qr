@@ -8,8 +8,8 @@ import { ProductImage } from "./ProductImage";
 interface ProductRowProps {
   product: Product;
   language: Language;
-  /** Yemekte büyük, içecekte küçük; kategoride hiç fotoğraf yoksa yok. */
-  photo: "large" | "small" | "none";
+  /** Kategoride hiç fotoğraf yoksa yok; tek üründe yoksa yerinde bardak durur. */
+  photo: boolean;
   /** Arama sonuçlarında ürünün bulunduğu kategori. */
   categoryName?: string;
   /** İlk ekrandaki satır; fotoğrafı beklemeden iner. */
@@ -27,7 +27,6 @@ export const ProductRow = memo(function ProductRow({
   onOpen,
 }: ProductRowProps) {
   const description = product[`description_${language}`];
-  const large = photo === "large";
   return (
     <li className="border-b border-line">
       <button
@@ -35,19 +34,16 @@ export const ProductRow = memo(function ProductRow({
         onClick={() => onOpen(product)}
         className={clsx(
           "flex min-h-[48px] w-full items-center gap-3 text-start hover:bg-dew/60",
-          photo === "none" ? "py-3" : "py-2"
+          photo ? "py-[9px]" : "py-3"
         )}
       >
-        {photo !== "none" && (
+        {photo && (
           <ProductImage
             url={product.image_url}
             alt=""
-            sizes={large ? "88px" : "56px"}
+            sizes="72px"
             priority={priority}
-            className={clsx(
-              "aspect-square shrink-0 rounded-md",
-              large ? "w-[88px]" : "w-14"
-            )}
+            className="aspect-[4/3] w-[72px] shrink-0 rounded-md"
           />
         )}
         <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">

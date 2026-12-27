@@ -47,9 +47,8 @@ Görseller 1200x1200 kare, sıcak ışık, ahşap ya da taş yüzey. Yazı görs
 altında durur, üstüne binmez. Ürün görselin ortasında olmalı: büyük kart
 kenarlardan kırpar.
 
-- large (kahvaltı, ızgara, ana yemek): ilk ürün büyük görselle, kalanı satır.
-- photo (diğer yiyecekler, meyve suyu, mojito): 88 px fotoğraflı satır.
-- line (kahve, çay, meşrubat, nargile): 56 px fotoğraflı satır.
+Her kategoride tek büyük fotoğraf vardır: fotoğrafı olan ilk ürün. Kalanlar
+72 px genişliğinde 4:3 fotoğraflı satırdır.
 
 Fiyat her satırın sonunda, tek sütunda durur. Fotoğraf veritabanındaki
 image_url'dir; yoksa ya da açılmazsa yerinde ince belli bardak çizimi durur.
@@ -97,7 +96,14 @@ kapalıysa ikram da kapalıdır.
 - Ağaç baskı dili: düz bıçak kesikleri, eşit olmayan aralıklar, düz renk. `cizim.mjs` üretir.
 - Tek ışık açılan kapıdır; aydınlık yüz kapıya bakar, gölge ters yöne düşer.
 - Oyuncular: Karakonçilo (koyu post, isli yüz, çan, çivili değnek) ve kadın kılığındaki oyuncu. Ak sakallı, çuvallı, asalı figür kullanılmaz.
-- Kapalı ev kepenklidir; bulunulan kategoride kepenk açılır.
+- Gezinmedeki kapalı ev kepenklidir; bulunulan kategoride kepenk açılır. Kategori başlığındaki küçük pencerelerde kepenk yoktur, onu büyük pencere anlatır.
+
+## Sıcak ev
+
+- Dışarısı (açılış, üst çubuk, evlerin arası) gece lacivertidir; evin içi, arama sonuçları ve ürün ayrıntısı #2b1b12, ayraç #523723. Geçişi karlı saçak ve ahşap cephe yapar, gradyan yoktur.
+- Kategorinin büyük fotoğrafı ahşap penceredir. Fotoğraf inip pencere ekranın ortasına gelince kepenk bir kez açılır (0,7 sn, yalnız transform). Pencereye dokununca kepenk oynar; ayrıntıyı alttaki ad, fiyat ve "Ayrıntılar" açar.
+- Azaltılmış harekette kepenk açıktır. Fotoğraf açılmazsa pencerede bardak çizimi durur.
+- Bu zeminde fotoğraf brightness .94, saturate .94 ile kısılır.
 
 ## Hiza
 

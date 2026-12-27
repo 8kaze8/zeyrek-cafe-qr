@@ -59,6 +59,7 @@ export function ProductSheet({
       label={name}
       closeLabel={translations.close_button[language]}
       onClose={onClose}
+      className="sicak"
     >
       <div
         ref={contentRef}

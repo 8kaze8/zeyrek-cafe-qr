@@ -1,20 +1,16 @@
 import { memo, type CSSProperties } from "react";
 import clsx from "clsx";
 import type { Language, Product } from "../../types/menu";
-import {
-  headingId,
-  localName,
-  rowDensity,
-  type MenuSection,
-} from "../../lib/menu";
+import { headingId, localName, type MenuSection } from "../../lib/menu";
 import { HouseWindows } from "./HouseWindows";
 import { ProductCard } from "./ProductCard";
 import { ProductRow } from "./ProductRow";
 
 /** Geniş ekranda büyük görselin yanına sığan satır sayısı. */
-const BESIDE_LEAD = 4;
+const BESIDE_LEAD = 5;
 /** Satır boyu (px): fotoğraf, iç boşluk ve çizgi. */
-const ROW_HEIGHT = { large: 105, small: 73, none: 50 };
+const ROW_HEIGHT = 73;
+const PLAIN_ROW_HEIGHT = 50;
 /** İlk kategoride açılışta görünen satır sayısı. */
 const FIRST_ROWS = 2;
 
@@ -22,8 +18,6 @@ interface MenuSectionsProps {
   sections: MenuSection[];
   language: Language;
   kalandar: boolean;
-  /** Bu sıraya kadar evlerin ışığı yanar. */
-  activeIndex: number;
   /** Karakoncilo soru soracak; pencerede ayrıca görünmez. */
   quiet: boolean;
   onOpen: (product: Product) => void;
@@ -34,20 +28,14 @@ export const MenuSections = memo(function MenuSections({
   sections,
   language,
   kalandar,
-  activeIndex,
   quiet,
   onOpen,
 }: MenuSectionsProps) {
   return sections.map(({ category, products }, i) => {
-    const density = rowDensity(category.id);
-    const lead =
-      density === "large" && products[0].image_url ? products[0] : null;
-    const rest = lead ? products.slice(1) : products;
-    const photo = !products.some((p) => p.image_url)
-      ? "none"
-      : density === "line"
-        ? "small"
-        : "large";
+    // Büyük fotoğraf her kategoride tektir.
+    const lead = products.find((p) => p.image_url);
+    const rest = products.filter((p) => p !== lead);
+    const photo = !!lead;
     const rows = (list: Product[], first = false) =>
       list.map((product, n) => (
         <ProductRow
@@ -67,10 +55,11 @@ export const MenuSections = memo(function MenuSections({
       ));
     const height = {
       "--satir": rest.length,
-      "--satir-genis": lead
-        ? BESIDE_LEAD + Math.ceil(Math.max(0, rest.length - BESIDE_LEAD) / 2)
-        : Math.ceil(rest.length / 2),
-      "--boy": `${ROW_HEIGHT[photo]}px`,
+      "--satir-yan": lead ? Math.min(rest.length, BESIDE_LEAD) : 0,
+      "--satir-alt": Math.ceil(
+        (lead ? Math.max(0, rest.length - BESIDE_LEAD) : rest.length) / 2
+      ),
+      "--boy": `${photo ? ROW_HEIGHT : PLAIN_ROW_HEIGHT}px`,
       "--kart": lead ? 1 : 0,
     } as CSSProperties;
     return (
@@ -92,17 +81,16 @@ export const MenuSections = memo(function MenuSections({
           >
             {localName(category, language)}
           </h2>
-          {kalandar && (
-            <HouseWindows index={i} lit={i <= activeIndex} quiet={quiet} />
-          )}
+          {kalandar && <HouseWindows index={i} quiet={quiet} />}
         </div>
-        <div className="bolum-ic" style={height}>
+        <div className={clsx("bolum-ic", kalandar && "ev-ici")} style={height}>
           {lead && (
             <div className="items-start gap-x-8 pt-4 lg:grid lg:grid-cols-2">
-              <ul className="pb-2">
+              <ul>
                 <ProductCard
                   product={lead}
                   language={language}
+                  kalandar={kalandar}
                   priority={i === 0 ? "high" : undefined}
                   onOpen={onOpen}
                 />

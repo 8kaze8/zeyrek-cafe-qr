@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { photoSizes } from "../../lib/photoSizes";
 
@@ -11,6 +11,8 @@ interface ProductImageProps {
   detail?: boolean;
   /** İlk ekrandaki fotoğraf beklemeden iner; "high" en önemlisidir. */
   priority?: "high" | "eager";
+  /** Fotoğraf çizilmeye hazır ya da yerine yedek çizim geldi. */
+  onReady?: () => void;
   /** Kutunun oranını verir; görsel gelse de gelmese de yer değişmez. */
   className?: string;
 }
@@ -33,11 +35,16 @@ function Photo({
   sizes,
   detail,
   priority,
+  onReady,
 }: Omit<ProductImageProps, "className">) {
   const [attempt, setAttempt] = useState<"sized" | "original" | "failed">(
     "sized"
   );
-  if (!url || attempt === "failed") return <TeaGlass />;
+  const missing = !url || attempt === "failed";
+  useEffect(() => {
+    if (missing) onReady?.();
+  }, [missing, onReady]);
+  if (missing) return <TeaGlass />;
   const ready = attempt === "sized" ? photoSizes(url) : null;
   return (
     <>
@@ -67,6 +74,10 @@ function Photo({
         width={400}
         height={400}
         alt={alt}
+        onLoad={
+          onReady &&
+          ((e) => void e.currentTarget.decode().then(onReady, onReady))
+        }
         onError={() => setAttempt(ready ? "original" : "failed")}
         className={FILL}
       />

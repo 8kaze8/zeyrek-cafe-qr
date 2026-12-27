@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import clsx from "clsx";
 import { reducedMotion, usePauseOffscreen } from "../../lib/motion";
 import { KarakonciloHead } from "./KalandarFigures";
 
@@ -11,11 +10,9 @@ const FIRST_HOUSE = 2;
 /** Kategori evinin pencereleri. Birinde ışık söner, karanlıkta iki göz kalır. */
 export function HouseWindows({
   index,
-  lit,
   quiet,
 }: {
   index: number;
-  lit: boolean;
   /** Karakoncilo bu açılışta soru soracak; pencerede ayrıca görünmez. */
   quiet?: boolean;
 }) {
@@ -124,24 +121,6 @@ export function HouseWindows({
           />
         </g>
       )}
-      {/* Kapalı evin kepenkleri; ışık yanınca menteşesine doğru açılır. */}
-      {[3, 17, 45, 59].map((x, i) => (
-        <g
-          key={x}
-          className={clsx("kepenk", (lit || guest) && "kepenk-acik")}
-          style={{ transformOrigin: `${i % 2 ? x + 14 : x}px 0` }}
-        >
-          <path fill="#94673d" d={`M${x} 3h14v38h-14z`} />
-          <path
-            fill="#4a2d17"
-            d={`M${x + 4.3} 3h.8v38h-.8zM${x + 9} 3h.8v38H${x + 9}zM${i % 2 ? x : x + 13.2} 3h.8v38h-.8z`}
-          />
-          <path
-            fill="#6b4528"
-            d={`M${x} 9l14-.6v4l-14 .5zM${x} 31.500l14 .5v4l-14-.4z`}
-          />
-        </g>
-      ))}
     </svg>
   );
 }

@@ -219,19 +219,25 @@
     padding-inline: 8px;
     content-visibility: auto;
     contain-intrinsic-height: auto
-      calc(var(--satir) * var(--boy) + var(--kart) * (75vw + 41px));
+      calc(var(--satir) * var(--boy) + var(--kart) * (75vw + 74px));
   }
   @screen lg {
     .bolum-ic {
       contain-intrinsic-height: auto
-        calc(var(--satir-genis) * var(--boy) + var(--kart) * 16px);
+        calc(
+          var(--satir-alt) * var(--boy) + var(--kart) *
+            max(
+              var(--satir-yan) * var(--boy) + 16px,
+              (min(100vw, 1152px) - 320px) * 0.375 + 98px
+            )
+        );
     }
   }
 
   /* Kategori başlığı: kar tutmuş saçak, altında ahşap duvar. */
   .cephe {
     overflow-wrap: anywhere;
-    @apply flex flex-wrap items-center justify-between gap-4 pb-3 pt-8 text-cream lg:rounded-b-md;
+    @apply flex flex-wrap items-center justify-between gap-4 pb-3 pt-8 text-cream;
     margin-left: calc(-1 * var(--sol));
     margin-right: calc(-1 * var(--sag));
     padding-left: var(--sol);
@@ -240,12 +246,68 @@
       url("./assets/kar-sacak.svg") repeat-x 0 -2px / 240px 30px,
       repeating-linear-gradient(#6b4528 0 19px, #54351e 19px 21px);
   }
-  /* Kapalı evde kepenk iner; ışık yanınca yalnız transform ve opacity oynar. */
-  .kepenk {
-    transition: transform 0.45s ease-out;
+  /* Evin içi: sıcak ahşap. Renk adları aynı kalır, yalnız değerleri ısınır. */
+  :root[data-kalandar] :is(.ev-ici, .sicak, .sonuclar) {
+    --mist: 43 27 18;
+    --surface: 58 37 24;
+    --dew: 64 42 28;
+    --line: 82 55 35;
+    --reed: 158 122 92;
+    --moss: 214 192 170;
+    @apply bg-mist;
   }
-  .kepenk-acik {
-    transform: scaleX(0.16);
+  :root[data-kalandar] :is(.ev-ici, .sonuclar) {
+    margin-left: calc(-1 * var(--sol));
+    margin-right: calc(-1 * var(--sag));
+    padding-left: var(--sol);
+    padding-right: var(--sag);
+  }
+  /* Cephenin alt kirişi ve evin eşiği. */
+  .ev-ici {
+    border-top: 3px solid #3a2416;
+    border-bottom: 6px solid #54351e;
+    padding-bottom: 8px;
+  }
+  /* Koyu zeminde fotoğraf parlamasın. */
+  :root[data-kalandar] :is(.ev-ici, .sicak, .sonuclar) img {
+    filter: brightness(0.94) saturate(0.94);
+  }
+
+  /* Büyük fotoğrafın penceresi. Kepenk açık durur; kapalı hâli data-kapali verir. */
+  .pencere {
+    @apply relative block aspect-[4/3] w-full overflow-hidden;
+    border: 10px solid;
+    border-color: #8a5a37 #7d5030 #6b4327;
+    background: #24160e;
+  }
+  .pencere::after {
+    content: "";
+    @apply absolute inset-0;
+    border: 2px solid #3a2416;
+  }
+  .denizlik {
+    @apply -mx-1.5 block h-[11px];
+    background: #94673d;
+    border-bottom: 4px solid #3a2416;
+  }
+  .kanat {
+    @apply absolute inset-y-0 left-0 w-1/2 origin-left;
+    transform: scaleX(0.09);
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .kanat-sag {
+    @apply left-auto right-0 origin-right;
+  }
+  .kanat::before {
+    content: "";
+    @apply absolute inset-0;
+    background: url("./assets/kepenk.svg") 0 0 / 100% 100%;
+  }
+  .kanat-sag::before {
+    transform: scaleX(-1);
+  }
+  [data-kapali] .kanat {
+    transform: none;
   }
   .kapak {
     transition: opacity 0.4s;
@@ -498,7 +560,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kepenk,
+    .kanat,
     .kapak,
     .yuruyen {
       transition: none;

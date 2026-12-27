@@ -1,42 +1,59 @@
 import { memo } from "react";
 import type { Language, Product } from "../../types/menu";
+import translations from "../../../translations.json";
 import { formatPrice } from "../../lib/format";
 import { localName } from "../../lib/menu";
 import { ProductImage } from "./ProductImage";
+import { ShutterWindow } from "./ShutterWindow";
 
 interface ProductCardProps {
   product: Product;
   language: Language;
+  /** Kalandar'da fotoğraf kepenkli penceredir, gündüz düz durur. */
+  kalandar: boolean;
   /** İlk ekrandaki kart; fotoğrafı beklemeden iner. */
   priority?: "high" | "eager";
   onOpen: (product: Product) => void;
 }
 
-/** Yemek kategorisinin ilk ürünü, büyük görselle. Yazı görselin altındadır. */
+/** Kategorinin büyük fotoğraflı ürünü. Pencere kepengi oynatır, altındaki ad ve
+ *  fiyat ayrıntıyı açar. */
 export const ProductCard = memo(function ProductCard({
   product,
   language,
+  kalandar,
   priority,
   onOpen,
 }: ProductCardProps) {
+  const name = localName(product, language);
   const description = product[`description_${language}`];
   return (
-    <li>
+    <li className="max-w-xl lg:max-w-none">
+      {kalandar && (
+        <ShutterWindow
+          url={product.image_url}
+          name={name}
+          language={language}
+          priority={priority}
+        />
+      )}
       <button
         type="button"
         onClick={() => onOpen(product)}
-        className="urun-karti block w-full text-start"
+        className="urun-karti block w-full py-2 text-start"
       >
-        <ProductImage
-          url={product.image_url}
-          alt=""
-          sizes="(min-width: 1024px) 424px, 100vw"
-          priority={priority}
-          className="aspect-[4/3] w-full rounded-md"
-        />
-        <span className="mt-2 flex items-baseline justify-between gap-x-3 text-2xl font-extrabold leading-snug">
+        {!kalandar && (
+          <ProductImage
+            url={product.image_url}
+            alt=""
+            sizes="(min-width: 1024px) 424px, 100vw"
+            priority={priority}
+            className="mb-2 aspect-[4/3] w-full rounded-md"
+          />
+        )}
+        <span className="flex items-baseline justify-between gap-x-3 text-2xl font-extrabold leading-snug">
           <span className="min-w-0 text-ink [overflow-wrap:anywhere]">
-            {localName(product, language)}
+            {name}
           </span>
           <span className="price shrink-0 text-fiyat">
             {formatPrice(product.price, language)}
@@ -47,6 +64,9 @@ export const ProductCard = memo(function ProductCard({
             {description}
           </span>
         )}
+        <span className="block text-base leading-snug text-moss underline underline-offset-4">
+          {translations.details[language]}
+        </span>
       </button>
     </li>
   );

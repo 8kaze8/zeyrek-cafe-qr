@@ -885,6 +885,16 @@
       "ar": "توست بالسجق"
     }
   },
+  "details": {
+    "tr": "Ayrıntılar",
+    "en": "Details",
+    "ar": "التفاصيل"
+  },
+  "open_shutters": {
+    "tr": "kepenkleri aç",
+    "en": "open the shutters",
+    "ar": "افتح مصراعي النافذة"
+  },
   "waiter": {
     "add": {
       "tr": "Listeme ekle",

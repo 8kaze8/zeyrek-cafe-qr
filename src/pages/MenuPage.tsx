@@ -377,10 +377,6 @@ export function MenuPage() {
   const openedProduct = openSection?.products.find((p) => p.id === openId);
 
   // Uğranan evlerin ışığı yanar; ilk ev baştan yanıktır.
-  const activeIndex = Math.max(
-    0,
-    sections.findIndex((s) => s.category.id === activeId)
-  );
 
   return (
     <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
@@ -561,13 +557,13 @@ export function MenuPage() {
           )}
 
           {searching && results.length > 0 && (
-            <ul className="grid lg:grid-cols-2 lg:gap-x-8">
+            <ul className="sonuclar grid lg:grid-cols-2 lg:gap-x-8">
               {results.map(({ product, category }) => (
                 <ProductRow
                   key={product.id}
                   product={product}
                   language={language}
-                  photo="large"
+                  photo
                   categoryName={localName(category, language)}
                   onOpen={openProduct}
                 />
@@ -615,7 +611,6 @@ export function MenuPage() {
               sections={sections}
               language={language}
               kalandar={kalandar}
-              activeIndex={activeIndex}
               quiet={ikram !== null}
               onOpen={openProduct}
             />
@@ -704,9 +699,9 @@ function MenuSkeleton({ language }: { language: Language }) {
       {Array.from({ length: 7 }, (_, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 border-b border-line py-2"
+          className="flex items-center gap-3 border-b border-line py-[9px]"
         >
-          <div className="aspect-square w-[88px] rounded-md bg-dew" />
+          <div className="aspect-[4/3] w-[72px] rounded-md bg-dew" />
           <div className="h-5 flex-1 rounded-md bg-dew" />
           <div className="h-5 w-14 rounded-md bg-dew" />
         </div>

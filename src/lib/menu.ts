@@ -1,31 +1,5 @@
 import type { Category, Language, Product } from "../types/menu";
 
-/**
- * Satır yoğunluğu. Yemeği misafir görerek seçer, çayı ve kolayı adından bilir.
- * - large: ilk yemek büyük görselle, kalanı büyük fotoğraflı satır
- * - photo: büyük fotoğraflı satır (varsayılan; panelden eklenen kategoriler de)
- * - line: küçük fotoğraflı satır; daha çok ürün bir ekrana sığar
- * Şemada böyle bir alan yok. Kategori adı panelden değişebildiği için kimlikle
- * eşlenir.
- */
-export type RowDensity = "large" | "photo" | "line";
-
-const DENSITY_BY_CATEGORY: Record<string, RowDensity> = {
-  "-ONzFkOUBJOysHQrkElw": "large", // Kahvaltılar
-  "-ONy9DdxB1f7MPxHtdp8": "large", // Izgaralar
-  "-ONzFoRwb6sT1n3afaAe": "large", // Ana Yemekler
-  "-ONzGV8qhpkedOY3FztE": "line", // Sıcak Kahve Çeşitleri
-  "-ONzGdGQ1tVUgxcBbLSM": "line", // Soğuk Kahve Çeşitleri
-  "-OUoL4Z4RKvr-y_t8o_w": "line", // Cold Brew Çeşitleri
-  "-ONzGYjCeUeov8IQ2i30": "line", // Çay
-  "-OS4nuud8COviijGXihQ": "line", // Nargile Çeşitleri
-  "-ONzGnjizjfvQ0LirnQI": "line", // Meşrubatlar
-};
-
-export function rowDensity(categoryId: string): RowDensity {
-  return DENSITY_BY_CATEGORY[categoryId] ?? "photo";
-}
-
 export interface MenuSection {
   category: Category;
   products: Product[];
