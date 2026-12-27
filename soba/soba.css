@@ -14,6 +14,11 @@
 #soba :focus-visible{outline:3px solid #f2c766;outline-offset:2px}
 #s-gec:focus-visible{outline-color:#0e1b26}
 .s-isi{opacity:var(--isi,0)}
+/* --har: atılan odunla artan ateş (0-5). İlerlemeden bağımsızdır. */
+.s-har-isi{opacity:calc(var(--har,0)*.19);transition:opacity var(--gecis,.3s) ease-out}
+.s-har{transform-box:fill-box;transform-origin:50% 100%;transform:scale(calc(1 + var(--har,0)*.03),calc(1 + var(--har,0)*.2));transition:transform var(--gecis,.3s) ease-out}
+.s-dumanlar{transform-origin:218px 64px;transform:scale(calc(1 + var(--har,0)*.3));transition:transform var(--gecis,.3s) ease-out}
+.s-duman-yeri{opacity:clamp(0,var(--har,0) + 3 - var(--sira),1);transition:opacity var(--gecis,.3s) ease-out}
 .s-alev{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .3s ease-out}
 .s-alev.yan{transform:none}
 #s-parla,.s-odun,.s-kivilcim,.s-duman{transform-box:fill-box;transform-origin:50% 100%}
@@ -22,10 +27,9 @@
 @media (prefers-reduced-motion:no-preference){
 .s-alev.yan path{transform-box:fill-box;transform-origin:50% 100%;animation:s-alev .5s ease-in-out infinite alternate}
 .s-alev:nth-child(2n) path{animation-duration:.37s!important}
-.s-tuter .s-duman{animation:s-duman 1.5s linear infinite}
-.s-tuter .s-duman-1{animation-delay:.5s}.s-tuter .s-duman-2{animation-delay:1s}
+.s-tuter .s-duman{animation:s-duman 1.6s calc(var(--yer)*-.2s) linear infinite}
 }
-@media (prefers-reduced-motion:reduce){.s-alev{transition:none}.s-tuter .s-duman-0{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.s-alev,.s-har,.s-har-isi,.s-dumanlar,.s-duman-yeri{transition:none}.s-tuter .s-duman{opacity:.6;transform:translate(calc(var(--sira)*3px),calc(var(--sira)*-7px)) scale(calc(.8 + var(--sira)*.1))}}
 @keyframes s-alev{from{transform:scaleY(.86) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
 @keyframes s-duman{0%{opacity:0;transform:translateY(6px) scale(.5)}25%{opacity:.85}100%{opacity:0;transform:translate(16px,-58px) scale(1.7)}}
 @keyframes s-son{to{visibility:hidden}}

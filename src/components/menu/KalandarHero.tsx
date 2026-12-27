@@ -178,7 +178,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           />
         ))}
       </div>
-      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[190px] min-[360px]:pb-[165px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
+      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[190px] min-[360px]:pb-[165px] max-lg:rtl:pb-[196px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
         <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {logo}
           {languages}
@@ -192,7 +192,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           <span className="block">{MANI[0]}</span>
           <span className="block">{MANI[1]}</span>
         </p>
-        <p className="mt-1 max-w-md text-base leading-snug [text-wrap:balance] xl:text-lg">
+        <p className="mt-1 max-w-md max-[480px]:max-w-[18rem] text-base leading-snug [text-wrap:balance] xl:text-lg">
           {translations.kalandar.hero[language]}
         </p>
       </div>

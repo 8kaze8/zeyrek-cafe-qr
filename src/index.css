@@ -424,6 +424,8 @@
     bottom: 100%;
   }
   .duman,
+  .gur-duman,
+  .kor-kivilcimi,
   .kivilcim {
     position: absolute;
     bottom: 0;
@@ -443,6 +445,7 @@
       24% 92%
     );
   }
+  .kor-kivilcimi,
   .kivilcim {
     left: -2px;
     width: 4px;
@@ -456,6 +459,102 @@
   .ev-isigi,
   .uyanan {
     transition: opacity 0.35s ease-out;
+  }
+
+  /* Büyük evin ateşi: --har 0-5 arası seviyedir, --gecis harlarken kısa,
+     sönerken uzundur. Duman parçaları sabittir, seviye onları açar ve büyütür. */
+  .buyuk-ev svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .har-isigi {
+    opacity: calc(var(--har) * 0.17);
+    transition:
+      opacity var(--gecis) ease-out,
+      transform var(--gecis) ease-out;
+  }
+  .har-kar {
+    transform-origin: 900px 548px;
+    transform: scale(calc(1 + var(--har) * 0.08), calc(1 + var(--har) * 0.4));
+  }
+  .alevler,
+  .har-alevi {
+    transform-origin: 901px 528px;
+  }
+  .har-alevi {
+    transition:
+      opacity var(--gecis) ease-out,
+      transform var(--gecis) ease-out;
+  }
+  .har-dis {
+    opacity: min(1, var(--har));
+    transform: scale(
+      calc(0.62 + var(--har) * 0.13),
+      calc(0.6 + var(--har) * 0.24)
+    );
+  }
+  .har-orta {
+    transform: scale(calc(1 + var(--har) * 0.04), calc(1 + var(--har) * 0.1));
+  }
+  .har-ic {
+    opacity: min(1, var(--har));
+    transform: scale(
+      calc(0.4 + var(--har) * 0.08),
+      calc(0.35 + var(--har) * 0.2)
+    );
+  }
+  .ocak-agzi {
+    position: absolute;
+    left: 51%;
+    bottom: 30%;
+  }
+  /* Kapının sarısında sarı kıvılcım seçilmez. */
+  .ocak-agzi > * {
+    background: #c9481f;
+  }
+  .duman-sutunu,
+  .duman-yeri {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+  .duman-sutunu {
+    --ruzgar: 1;
+    transform: scale(
+      calc(0.333 + min(1, var(--har)) * 0.17 + var(--har) * 0.16)
+    );
+    transition: transform var(--gecis) ease-out;
+  }
+  .duman-yeri {
+    transition: opacity var(--gecis) ease-out;
+  }
+  /* Dar telefonda baca kenardadır: duman kadrajda kalır, yazıya da girmez. */
+  @media (max-width: 359px) {
+    .duman-sutunu {
+      --ruzgar: 0.75;
+    }
+  }
+  .gur-duman {
+    left: -15px;
+    width: 30px;
+    height: 27px;
+  }
+  .duman-yeri:nth-child(even) .gur-duman {
+    background: #8fa6b2;
+  }
+  /* Duman yazının arkasından geçiyorsa koyulaşır, yazı 4,5:1'in altına inmez. */
+  @media (max-width: 359px) {
+    .duman-yeri .gur-duman.gur-duman {
+      background: #4a6b7e;
+    }
+  }
+  @media (max-width: 1023px) {
+    [dir="rtl"] .duman-yeri .gur-duman.gur-duman {
+      background: #4a6b7e;
+    }
   }
 
   /* Kategori geçişi: yapışkan çubuğun altında bir odun boydan boya yanar. */
@@ -536,10 +635,11 @@
         yan 0.4s var(--kapi) both,
         alev 1.7s ease-in-out infinite alternate;
     }
-    .harla {
-      transform-box: fill-box;
-      transform-origin: 50% 100%;
-      animation: harla 0.45s ease-out;
+    .gur-duman {
+      animation: gur-duman 3.2s calc(var(--yer) * -0.4s) linear infinite;
+    }
+    .kor-kivilcimi {
+      animation: kor-kivilcimi 5s 3s linear infinite;
     }
     .duman {
       animation: duman 3.2s linear infinite;
@@ -605,6 +705,20 @@
     .duman:not(.duman-2) {
       opacity: 0.6;
     }
+    .gur-duman {
+      opacity: 0.6;
+      transform: translate(
+          calc(var(--sira) * var(--ruzgar) * 4px),
+          calc(var(--sira) * -9px)
+        )
+        scale(calc(0.8 + var(--sira) * 0.1));
+    }
+    .har-isigi,
+    .har-alevi,
+    .duman-sutunu,
+    .duman-yeri {
+      transition: none;
+    }
     .ev-isigi,
     .uyanan {
       transition: none;
@@ -633,9 +747,34 @@
       opacity: 0;
     }
   }
-  @keyframes harla {
-    35% {
-      transform: scale(1.1, 1.7);
+  @keyframes gur-duman {
+    from {
+      transform: translateY(9px) scale(0.5);
+      opacity: 0;
+    }
+    20% {
+      transform: translate(calc(var(--ruzgar) * 10px), -12px) scale(0.75);
+      opacity: 0.8;
+    }
+    to {
+      transform: translate(calc(var(--ruzgar) * 30px), -78px) scale(1.7);
+      opacity: 0;
+    }
+  }
+  /* Boşta ara sıra tek kıvılcım: sobaya dokunulabileceğini o anlatır. */
+  @keyframes kor-kivilcimi {
+    0% {
+      transform: none;
+      opacity: 1;
+    }
+    9% {
+      transform: translate(-9px, -20px);
+      opacity: 1;
+    }
+    14%,
+    100% {
+      transform: translate(-13px, -16px) scale(0.4);
+      opacity: 0;
     }
   }
   @keyframes kar {

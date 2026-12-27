@@ -36,10 +36,29 @@
     if (dil === "ar") d.setAttribute("x", String(280 - oran * 200));
   };
 
+  // Her odun ateşi bir seviye harlar, atılmazsa 4 saniyede bir iner. İlerlemeye dokunmaz.
+  var seviye = 0, sonme = 0;
+  var yak = function () {
+    kutu.classList.toggle("s-tuter", seviye > 0 || gorunen > 0.12);
+    kutu.querySelectorAll(".s-alev").forEach(function (f, i) { f.classList.toggle("yan", i < seviye || gorunen > 0.08 + i * 0.19); });
+  };
+  var sondur = function () {
+    clearTimeout(sonme);
+    if (seviye && !bitti && !D.hidden) sonme = setTimeout(function () { harla(seviye - 1, "1.4s"); }, 4000);
+  };
+  var harla = function (yeni, gecis) {
+    seviye = yeni;
+    kutu.style.setProperty("--gecis", gecis);
+    kutu.style.setProperty("--har", String(seviye));
+    yak();
+    sondur();
+  };
+
   var bitir = function () {
     if (bitti) return;
     bitti = true;
     clearInterval(saat);
+    clearTimeout(sonme);
     if (hazir) doldur(1);
     var odak = kutu.contains(D.activeElement), kok = $("root");
     try { W.sessionStorage.setItem("soba", "1"); } catch (e) { /* depolama kapalı */ }
@@ -73,8 +92,7 @@
     gorunen = Math.min(gercek, sade ? 1 : gorunen + 45 / DOLUS, sade ? 1 : gecen / DOLUS);
     doldur(gorunen);
     kutu.style.setProperty("--isi", gorunen.toFixed(2));
-    kutu.classList.toggle("s-tuter", gorunen > 0.12);
-    kutu.querySelectorAll(".s-alev").forEach(function (f, i) { f.classList.toggle("yan", gorunen > 0.08 + i * 0.19); });
+    yak();
     if ((hazir && olan >= toplam && gorunen >= 0.999 && gecen >= EN_AZ) || (gecen >= EN_COK && !bos())) bitir();
     // Uygulama daha inmediyse arkada gösterilecek bir şey yok; soba yanmayı sürdürür.
     else if (gecen >= EN_COK) kutu.style.animation = "none";
@@ -88,8 +106,10 @@
   };
   var adim = function () { olan = Math.min(toplam, olan + 1); durum(); };
 
-  var sira = 0;
+  var sira = 0, kivSira = 0;
   var odunAt = function () {
+    if (bitti) return;
+    harla(Math.min(seviye + 1, 5), ".3s");
     if (sade || !kutu.animate) return;
     var odun = kutu.querySelectorAll(".s-odun")[sira % 3], kiv = kutu.querySelectorAll(".s-kivilcim"), i;
     odun.animate([
@@ -98,9 +118,9 @@
       { transform: "translate(0,2px) scale(.8)", opacity: 0 }
     ], { duration: 300, easing: "ease-out" });
     $("s-parla").animate([{ transform: "none" }, { transform: "scale(1.04,1.5)", offset: 0.35 }, { transform: "none" }], { duration: 420, delay: 60 });
-    for (i = 0; i < 7; i++) {
-      var x = (Math.random() - 0.5) * 150, y = -50 - Math.random() * 90;
-      kiv[(sira % 2) * 7 + i].animate([
+    for (i = 0; i < 3 + seviye; i++) {
+      var guc = 0.7 + seviye * 0.12, x = (Math.random() - 0.5) * 150 * guc, y = (-50 - Math.random() * 90) * guc;
+      kiv[kivSira++ % kiv.length].animate([
         { transform: "none", opacity: 1 },
         { transform: "translate(" + x * 0.7 + "px," + y + "px)", opacity: 1, offset: 0.6 },
         { transform: "translate(" + x + "px," + (y + 26) + "px) scale(.3)", opacity: 0 }
@@ -147,7 +167,7 @@
     // Yalnız uygulama dosyası ya da onun ilk çalışması; görsel hataları sayılmaz.
     if (e.target === W || e.target.tagName === "SCRIPT") setTimeout(acilmadi, 50);
   }, true);
-  D.addEventListener("visibilitychange", function () { H.toggleAttribute("data-gizli", D.hidden); });
+  D.addEventListener("visibilitychange", function () { H.toggleAttribute("data-gizli", D.hidden); sondur(); });
   D.addEventListener("DOMContentLoaded", function () { if (!bitti && $("root")) $("root").inert = true; });
 
   if (!goster) {
@@ -159,7 +179,6 @@
   $("s-gec").textContent = S[dil][4];
   $("s-at").setAttribute("aria-label", S[dil][5]);
   $("s-ilerleme").setAttribute("aria-label", S[dil][6]);
-  if (sade) $("s-hareket").remove();
   durum();
   $("s-gec").addEventListener("click", bitir);
   $("s-at").addEventListener("pointerdown", odunAt);

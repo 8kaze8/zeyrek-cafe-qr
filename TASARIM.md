@@ -117,6 +117,9 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - En az 1,2 sn, en çok yaklaşık 2,5 sn sürer. Oturumda bir kez çıkar; `?soba=1` her zaman gösterir. Hareketi azalt açıkken çıkmaz.
 - Paket gecikir ya da çökerse yalın menü (ad ve fiyat, üç dil) görünür.
 - Köyde iki karanlık ev dokununca yanar; kapıdaki sobaya odun atılır. Kategori evleri yalnız kategoriye götürür.
+- Kapıdaki soba da yükleme sobası da odun attıkça harlanır: seviye 0-5, odun atılmazsa 4 sn'de bir iner.
+  Alev, ışık, kıvılcım ve duman seviyeyi izler. Duman en çok 8 sabit parçadır. İlerleme çubuğu bundan etkilenmez.
+- Duman yazının arkasından geçer. Yazıyla çakıştığı dar ekranda ve Arapça telefonda koyulaşır, yazı 4,5:1 altına inmez.
 - Kategori geçişinde kor çubuğu 380 ms sürer, dokunmayı almaz.
 
 ## Dil ve yön
