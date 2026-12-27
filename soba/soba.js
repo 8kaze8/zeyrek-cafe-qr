@@ -13,8 +13,8 @@
   var al = function (k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } };
   // Menüyle aynı kural ve anahtar: src/pages/MenuPage.tsx, getInitialLanguage.
   var dil = "";
-  try { dil = W.localStorage.getItem("menuDili") || ""; } catch (e) { /* depolama kapalı */ }
-  if (!S[dil]) dil = (navigator.language || "").toLowerCase().split("-")[0];
+  try { dil = W.localStorage.getItem("menuLanguage") || ""; } catch (e) { /* depolama kapalı */ }
+  if (!S[dil]) dil = (navigator.language || "").toLowerCase().split(/[-_]/)[0];
   if (!S[dil]) dil = "en";
 
   var adres = W.location.search + W.location.hash;

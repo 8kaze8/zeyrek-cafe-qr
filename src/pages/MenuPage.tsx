@@ -55,7 +55,7 @@ const KarakonciloIkram = lazy(() =>
 
 /** Yalnız misafirin kendi seçimi; soba/soba.js de bunu okur. Eski site algıladığı
  *  dili seçilmiş gibi "selectedLanguage"a yazardı, o kayıt okunmaz. */
-const LANGUAGE_KEY = "menuDili";
+const LANGUAGE_KEY = "menuLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
 type Panel = "kategori" | "karakoncilo" | "garson";
@@ -73,7 +73,7 @@ function getInitialLanguage(): Language {
   } catch {
     // depolama kapalı → cihaz diline bak
   }
-  const device = (navigator.language || "").toLowerCase().split("-")[0];
+  const device = (navigator.language || "").toLowerCase().split(/[-_]/)[0];
   return isLanguage(device) ? device : "en";
 }
 

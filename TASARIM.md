@@ -144,7 +144,7 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 
 - Açılış dili: telefon Türkçeyse Türkçe, Arapçaysa Arapça, diğer bütün dillerde İngilizce.
   Yükleme ekranı ve menü aynı kuralı uygular. Yalnız misafirin kendi seçimi saklanır
-  (`menuDili`); eski sitenin `selectedLanguage` kaydı okunmaz.
+  (`menuLanguage`); eski sitenin `selectedLanguage` kaydı okunmaz.
 - Sayfanın başında tek seçici: Türkçe, English, العربية. Sıra her dilde aynı.
   Seçili dil krem dolgu ve kalın yazıyla ayrılır. Bayrak yok.
 - Aramanın yanında dil düğmesi yoktur. Aşağıdayken aynı seçici Kategoriler penceresinin ve ürün
