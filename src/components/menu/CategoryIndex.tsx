@@ -46,11 +46,11 @@ export function CategoryIndex({
                   className="h-6 w-9 shrink-0"
                 />
               )}
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 {localName(category, language)}
               </span>
               {kalandar && active && (
-                <KarakonciloIcon className="h-9 w-8 shrink-0" />
+                <KarakonciloIcon className="hidden h-9 w-8 shrink-0 lg:block" />
               )}
             </button>
           </li>

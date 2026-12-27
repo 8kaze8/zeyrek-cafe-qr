@@ -32,7 +32,7 @@ export function CategoryTabs({
       stripRef.current?.querySelector<HTMLElement>('[aria-current="true"]') ??
       stripRef.current?.querySelector<HTMLElement>("button");
     if (!walker || !tab) return;
-    const x = tab.offsetLeft + tab.offsetWidth / 2 + 12;
+    const x = tab.offsetLeft + tab.offsetWidth / 2 + 18;
     walker.style.transform = `translateX(${x}px)`;
   }, [activeId, language, kalandar]);
 
@@ -56,7 +56,10 @@ export function CategoryTabs({
   }, [activeId, language]);
 
   return (
-    <nav aria-label={translations.categories_label[language]}>
+    <nav
+      className="min-w-0 flex-1"
+      aria-label={translations.categories_label[language]}
+    >
       <ul
         ref={stripRef}
         className="scrollbar-hide relative flex overflow-x-auto px-2 lg:hidden"
@@ -72,7 +75,7 @@ export function CategoryTabs({
                 className={clsx(
                   "min-w-[44px] whitespace-nowrap border-b-[3px] px-2 text-lg",
                   kalandar
-                    ? "flex h-[68px] min-w-[84px] flex-col items-center justify-end leading-[30px]"
+                    ? "flex min-h-[66px] min-w-[84px] flex-col items-center justify-end leading-[1.7]"
                     : "h-11",
                   active
                     ? "border-burada font-extrabold text-ink"
@@ -83,7 +86,7 @@ export function CategoryTabs({
                   <HouseIcon
                     variant={i}
                     lit={active || (!activeId && i === 0)}
-                    className="h-[30px] w-11"
+                    className="ev h-[30px] w-11"
                   />
                 )}
                 {localName(category, language)}
@@ -95,9 +98,11 @@ export function CategoryTabs({
           <li
             ref={walkerRef}
             aria-hidden="true"
-            className="yuruyen pointer-events-none absolute left-0 top-1"
+            className="yuruyen pointer-events-none absolute left-0 top-0"
           >
-            <KarakonciloIcon className="h-[34px] w-[30px]" />
+            <span key={activeId} className="sek block">
+              <KarakonciloIcon className="h-[34px] w-[29px]" />
+            </span>
           </li>
         )}
       </ul>

@@ -48,6 +48,12 @@
 }
 
 /* Başlık yazısı: Latin ve Arap harfleri aynı elden. */
+/* Rakkas inene kadar: aynı genişlikte durur, başlık satır atlayıp kaymaz. */
+@font-face {
+  font-family: "Rakkas Yedek";
+  src: local("Georgia"), local("Noto Serif"), local("Roboto");
+  size-adjust: 84%;
+}
 /* Rakkas'ta "İ" yok; yazı tipinin kendi "I" harfi ve noktasından birleştirildi. */
 @font-face {
   font-family: "Rakkas";
@@ -92,7 +98,7 @@
     --spruce: 27 55 48;
     --burada: 163 36 43;
     --fiyat: 21 36 31;
-    --atlama: 112px;
+    --atlama: 118px;
   }
   /* Kalandar gecesi: soğuk gece, sıcak pencere */
   :root[data-kalandar] {
@@ -106,7 +112,7 @@
     --spruce: 242 199 102;
     --burada: 242 199 102;
     --fiyat: 242 199 102;
-    --atlama: 146px;
+    --atlama: 158px;
     color-scheme: dark;
   }
 
@@ -139,9 +145,29 @@
     scroll-margin-top: var(--atlama);
   }
   @screen lg {
-    .jump-target {
-      scroll-margin-top: calc(var(--atlama) - 36px);
+    :root {
+      --atlama: 82px;
     }
+    :root[data-kalandar] {
+      --atlama: 101px;
+    }
+  }
+
+  /* Sayfanın ortak kenarı: 16px, çentikli telefon yan dönünce çentik kadar. */
+  .menu {
+    --sol: max(1rem, env(safe-area-inset-left));
+    --sag: max(1rem, env(safe-area-inset-right));
+    --bas: var(--sol);
+  }
+  [dir="rtl"] .menu {
+    --bas: var(--sag);
+  }
+  .kenar {
+    padding-left: var(--sol);
+    padding-right: var(--sag);
+  }
+  .sheet-ic {
+    padding: 1rem 1rem calc(2rem + env(safe-area-inset-bottom));
   }
 
   .skip-link {
@@ -179,20 +205,153 @@
 
   /* Kategori başlığı: kar tutmuş saçak, altında ahşap duvar. */
   .cephe {
-    @apply -mx-4 flex items-center justify-between gap-4 px-4 pb-3 pt-8 text-cream lg:mx-0 lg:rounded-b-md;
+    overflow-wrap: anywhere;
+    @apply flex flex-wrap items-center justify-between gap-4 pb-3 pt-8 text-cream lg:rounded-b-md;
+    margin-left: calc(-1 * var(--sol));
+    margin-right: calc(-1 * var(--sag));
+    padding-left: var(--sol);
+    padding-right: var(--sag);
     background:
       url("./assets/kar-sacak.svg") repeat-x 0 -2px / 240px 30px,
       repeating-linear-gradient(#6b4528 0 19px, #54351e 19px 21px);
   }
-  .pencere {
-    fill: #1b2a33;
-    transition: fill 0.5s;
+  /* Kapalı evde kepenk iner; ışık yanınca yalnız transform ve opacity oynar. */
+  .kepenk {
+    transition: transform 0.45s ease-out;
   }
-  .pencere-yanik {
-    fill: #f2c766;
+  .kepenk-acik {
+    transform: scaleX(0.16);
+  }
+  .kapak {
+    transition: opacity 0.4s;
+  }
+  .kapak-acik {
+    opacity: 0;
   }
   .yuruyen {
-    transition: transform 0.7s ease-in-out;
+    transition: transform 0.45s ease-in-out;
+  }
+
+  /* Sahnedeki yerler çizimin birimiyle verilir; --k bir birimin boyudur. */
+  .sahne {
+    --k: max(calc(380px / 600), calc(100vw / 1600));
+    --kay: 0;
+  }
+  @screen lg {
+    .sahne {
+      --k: max(calc((340px + 10vw) / 600), calc(100vw / 1600));
+      --kay: 370;
+    }
+  }
+  .koy-evi,
+  .kapi-sobasi,
+  .buyuk-ev {
+    position: absolute;
+    left: calc(50% + (var(--x) - 800) * var(--k));
+    bottom: calc((600 - var(--y)) * var(--k));
+  }
+  .koy-evi {
+    width: calc(72 * var(--k));
+    height: calc(70 * var(--k));
+    margin-left: calc(-36 * var(--k));
+  }
+  @screen lg {
+    .koy-evi {
+      left: calc(50% + (var(--genis-x) - 800) * var(--k));
+    }
+  }
+  .koy-evi svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: visible;
+  }
+  .kapi-sobasi {
+    --x: calc(864 + var(--kay));
+    --y: 550;
+    width: calc(72 * var(--k));
+    height: calc(110 * var(--k));
+  }
+  .kapi-sobasi svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  /* Yükleme sobasının evi buraya küçülür; üst kenarı bacanın ağzıdır. */
+  .buyuk-ev {
+    --x: calc(804 + var(--kay));
+    --y: 548;
+    width: calc(364 * var(--k));
+    height: calc(246 * var(--k));
+    pointer-events: none;
+  }
+  .baca-ucu {
+    position: absolute;
+    left: 68.5%;
+    bottom: calc(57 * var(--k));
+  }
+  .buyuk-ev .baca-ucu {
+    left: 60.7%;
+    bottom: 100%;
+  }
+  .duman,
+  .kivilcim {
+    position: absolute;
+    bottom: 0;
+    left: -5px;
+    width: 10px;
+    height: 9px;
+    opacity: 0;
+    pointer-events: none;
+    background: #a9bdc7;
+    clip-path: polygon(
+      0 55%,
+      18% 14%,
+      52% 0,
+      88% 22%,
+      100% 60%,
+      66% 100%,
+      24% 92%
+    );
+  }
+  .kivilcim {
+    left: -2px;
+    width: 4px;
+    height: 5px;
+    background: #f7cf73;
+    clip-path: polygon(50% 0, 100% 55%, 50% 100%, 0 55%);
+  }
+  .parlama {
+    opacity: 0;
+  }
+  .ev-isigi,
+  .uyanan {
+    transition: opacity 0.35s ease-out;
+  }
+
+  /* Kategori geçişi: yapışkan çubuğun altında bir odun boydan boya yanar. */
+  .kor-cubugu {
+    @apply pointer-events-none absolute inset-x-0 z-10 origin-left opacity-0;
+    bottom: -4px;
+    height: 7px;
+    background: url("./assets/kor-cubugu.svg") 0 0 / 240px 7px repeat-x;
+  }
+  [dir="rtl"] .kor-cubugu {
+    transform-origin: right;
+  }
+
+  /* Yükleme sobası açıkken açılış bekler, ardından daha kısa oynar. */
+  :root {
+    --gelis: 1.6s;
+    --kapi: 1.5s;
+  }
+  :root[data-soba-gecti] {
+    --gelis: 1s;
+    --kapi: 0.9s;
+  }
+  :root[data-soba] .menu * {
+    animation-play-state: paused !important;
   }
 
   /* Açılış: köyün ışıkları yanar, oyuncular gelir, kapı açılır. Bir kez oynar. */
@@ -201,28 +360,308 @@
       animation: yan 0.4s both;
     }
     .gezgin {
-      animation: gel 2.6s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+      animation: gel var(--gelis) cubic-bezier(0.3, 0.3, 0.5, 1) both;
     }
     .adim {
-      animation: adim 0.36s ease-in-out 7 alternate;
+      animation: adim 0.2s ease-in-out 8 alternate;
+    }
+    [data-soba-gecti] .adim {
+      animation-iteration-count: 5;
     }
     .adim-2 {
-      animation-delay: 0.18s;
+      animation-delay: 0.1s;
     }
     .kapi-isigi {
-      animation: yan 0.5s 2.5s both;
+      animation: yan 0.4s var(--kapi) both;
     }
     .urun-karti img {
       transition: transform 0.4s ease-out;
     }
-    .urun-karti:hover img {
-      transform: scale(1.04);
+    @media (hover: hover) {
+      .urun-karti:hover img {
+        transform: scale(1.03);
+      }
+    }
+
+    /* Dokunma tepkisi: basınca hemen iner, bırakınca yumuşak döner. */
+    .menu button {
+      transition: transform 0.18s ease-out;
+    }
+    .menu button:active {
+      transform: scale(0.97);
+      transition-duration: 0.05s;
+    }
+
+    /* Işığı yanan ev hafifçe zıplar, Karakonçilo yürürken sekerek gelir. */
+    [aria-current="true"] > .ev {
+      animation: zipla 0.35s ease-out;
+    }
+    .sek {
+      animation: zipla 0.225s ease-in-out 2;
+    }
+
+    .kar-tanesi {
+      animation: kar var(--sure) var(--bas) linear infinite;
+    }
+    .kapi-isigi.alev {
+      animation:
+        yan 0.4s var(--kapi) both,
+        alev 1.7s ease-in-out infinite alternate;
+    }
+    .harla {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: harla 0.45s ease-out;
+    }
+    .duman {
+      animation: duman 3.2s linear infinite;
+    }
+    .duman-2 {
+      animation-delay: 1.6s;
+    }
+    .alev {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: alev 1.7s ease-in-out infinite alternate;
+    }
+    .alev-ic {
+      animation-duration: 1.1s;
+    }
+    .kor {
+      animation: kor 2.3s ease-in-out infinite alternate;
+    }
+    /* Yürürken postundaki ziller sallanır. */
+    .sek .ziller {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+      animation: zil 0.15s ease-in-out 5 alternate;
+    }
+
+    /* Penceredeki Karakonçilo: ışık söner, gözler kalır, değneğini sallar, kaçar. */
+    .misafir > *,
+    .misafir-yuz,
+    .misafir-degnek {
+      animation: 4.4s linear both;
+    }
+    .misafir-karanlik {
+      animation-name: misafir-karanlik !important;
+    }
+    .misafir-goz {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-name: misafir-goz !important;
+    }
+    .misafir-yuz {
+      animation-name: misafir-yuz;
+    }
+    .misafir-degnek {
+      transform-origin: 14px 46px;
+      animation-name: misafir-degnek;
+    }
+    .misafir-kar {
+      animation-name: misafir-kar !important;
+    }
+    [data-durgun] * {
+      animation-play-state: paused !important;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pencere,
+    .kepenk,
+    .kapak,
     .yuruyen {
       transition: none;
+    }
+    .kar-tanesi {
+      display: none;
+    }
+    .duman:not(.duman-2) {
+      opacity: 0.6;
+    }
+    .ev-isigi,
+    .uyanan {
+      transition: none;
+    }
+  }
+
+  /* Tane, sahne boyundaki çubuğun ucunda durur; yalnız transform oynar. */
+  .kar-tanesi {
+    @apply pointer-events-none absolute top-0 h-full w-1;
+  }
+  .kar-tanesi::after {
+    content: "";
+    @apply absolute bottom-0 left-0 h-1 w-1 rounded-full;
+    background: #e6eef1;
+  }
+  @keyframes duman {
+    from {
+      transform: translateY(3px) scale(0.5);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.8;
+    }
+    to {
+      transform: translate(9px, -26px) scale(1.7);
+      opacity: 0;
+    }
+  }
+  @keyframes harla {
+    35% {
+      transform: scale(1.1, 1.7);
+    }
+  }
+  @keyframes kar {
+    from {
+      transform: translate(0, -100%);
+      opacity: 0.8;
+    }
+    50% {
+      transform: translate(12px, -57%);
+    }
+    85% {
+      opacity: 0.8;
+    }
+    to {
+      transform: translate(-4px, -14%);
+      opacity: 0;
+    }
+  }
+  @keyframes alev {
+    from {
+      transform: scale(1, 0.94) skewX(-2deg);
+    }
+    to {
+      transform: scale(0.96, 1.07) skewX(3deg);
+    }
+  }
+  @keyframes kor {
+    to {
+      opacity: 0.8;
+    }
+  }
+  .misafir-karanlik,
+  .misafir-goz,
+  .misafir-kar {
+    opacity: 0;
+  }
+  @keyframes zil {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+  @keyframes misafir-karanlik {
+    0%,
+    43%,
+    100% {
+      opacity: 0;
+    }
+    5%,
+    40% {
+      opacity: 1;
+    }
+  }
+  @keyframes misafir-goz {
+    0%,
+    12% {
+      opacity: 0;
+      transform: none;
+    }
+    14%,
+    22% {
+      opacity: 1;
+      transform: none;
+    }
+    24% {
+      opacity: 1;
+      transform: scaleY(0.1);
+    }
+    26%,
+    30% {
+      opacity: 1;
+      transform: none;
+    }
+    32%,
+    36% {
+      opacity: 1;
+      transform: translateX(-3px);
+    }
+    39%,
+    41% {
+      opacity: 1;
+      transform: none;
+    }
+    43%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes misafir-yuz {
+    0%,
+    30% {
+      transform: translateY(40px);
+    }
+    31%,
+    76% {
+      transform: none;
+    }
+    79% {
+      transform: translateY(-3px);
+    }
+    86%,
+    100% {
+      transform: translateY(40px);
+    }
+  }
+  @keyframes misafir-degnek {
+    0%,
+    45% {
+      transform: translateY(42px);
+    }
+    51% {
+      transform: rotate(-10deg);
+    }
+    56%,
+    66% {
+      transform: rotate(12deg);
+    }
+    61%,
+    71% {
+      transform: rotate(-10deg);
+    }
+    75% {
+      transform: none;
+    }
+    82%,
+    100% {
+      transform: translateY(42px);
+    }
+  }
+  @keyframes misafir-kar {
+    0%,
+    84% {
+      opacity: 0;
+      transform: none;
+    }
+    86% {
+      opacity: 1;
+      transform: none;
+    }
+    96% {
+      opacity: 1;
+      transform: translateY(44px);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+  }
+  @keyframes zipla {
+    50% {
+      transform: translateY(-4px);
     }
   }
   @keyframes yan {
@@ -242,11 +681,11 @@
   }
 
   .sheet {
-    @apply m-0 mt-auto max-h-[88vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-md bg-mist p-0 text-ink;
+    @apply m-0 mt-auto max-h-[88vh] w-full max-w-full overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-md bg-mist p-0 text-ink;
     max-height: 88dvh;
   }
   .sheet::backdrop {
-    background: rgb(20 43 38 / 0.6);
+    background: rgb(4 10 15 / 0.72);
   }
   @screen sm {
     .sheet {
@@ -255,13 +694,15 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sheet {
-      animation: sheet-in 0.2s ease-out;
+      animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    .sheet::backdrop {
+      animation: yan 0.2s ease-out;
     }
   }
   @keyframes sheet-in {
     from {
-      transform: translateY(24px);
-      opacity: 0;
+      transform: translateY(32px);
     }
   }
 

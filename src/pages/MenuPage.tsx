@@ -12,14 +12,18 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
+import { LanguageButton } from "../components/menu/LanguageButton";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
+import { HouseWindows } from "../components/menu/HouseWindows";
+import { burn, nudge } from "../lib/motion";
+import { loadStep, menuFailed, menuReady } from "../lib/soba";
 import { KalandarFire } from "../components/menu/KalandarFire";
 import { MenuHeader } from "../components/menu/MenuHeader";
 import { ProductCard } from "../components/menu/ProductCard";
 import { ProductRow } from "../components/menu/ProductRow";
 import { ProductSheet } from "../components/menu/ProductSheet";
 import { Sheet } from "../components/menu/Sheet";
-import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
+import { loadCategories, loadProducts } from "../lib/earlyMenu";
 import { isKalandar, KALANDAR_PARAM, regionalFirst } from "../lib/kalandar";
 import {
   buildSections,
@@ -33,6 +37,7 @@ import type { Language, Product } from "../types/menu";
 const LANGUAGE_KEY = "selectedLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
+type Panel = "dil" | "kategori";
 
 function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
@@ -50,6 +55,11 @@ function getInitialLanguage(): Language {
   return isLanguage(device) ? device : "tr";
 }
 
+const CATEGORY_KEY = "selectedCategory";
+/** Firebase bağlantı yokken hata vermeden bekler; misafir beklemesin. */
+const LOAD_TIMEOUT = 10000;
+/** Geniş ekranda büyük görselin yanına sığan satır sayısı. */
+const BESIDE_LEAD = 4;
 const headingId = (categoryId: string) => `kategori-${categoryId}`;
 
 export function MenuPage() {
@@ -57,29 +67,87 @@ export function MenuPage() {
   const [data, setData] = useState<MenuData | null>(readMenuCache);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
-  const [indexOpen, setIndexOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Dil ve kategori pencereleri geçmişte bir adımdır: telefonun geri tuşu önce
+  // pencereyi kapatır. Öbür kapatma yolları da aynı adımı geri alır.
+  const panel: Panel | null = location.state?.panel ?? null;
+  const leaving = useRef(false);
+  const afterClose = useRef<(() => void) | null>(null);
+  const openPanel = (next: Panel) => {
+    // Sayfa pencerenin altında kıpırdamaz; tarayıcı kaydırmayı geri yüklemesin.
+    window.history.scrollRestoration = "manual";
+    navigate({ search: location.search }, { state: { panel: next } });
+  };
+  /** Üst üste dokunuş iki adım geri gidip menüden çıkarmasın. */
+  const goBack = (then?: () => void) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    afterClose.current = then ?? null;
+    navigate(-1);
+  };
+  useLayoutEffect(() => {
+    leaving.current = false;
+    if (panel) return;
+    window.history.scrollRestoration = "auto";
+    const then = afterClose.current;
+    afterClose.current = null;
+    // Pencere kapanıp odağı geri verdikten sonra çalışır.
+    if (then) queueMicrotask(then);
+  }, [location.key, panel]);
+
+  const [lastId] = useState(() => {
+    try {
+      return localStorage.getItem(CATEGORY_KEY);
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!activeId) return;
+    try {
+      localStorage.setItem(CATEGORY_KEY, activeId);
+    } catch {
+      /* depolama kapalı */
+    }
+  }, [activeId]);
+  // Dil değişince satır boyları değişir; okunan kategori yerinde kalsın.
+  const changeLanguage = (next: Language) => {
+    const anchor = activeId && document.getElementById(headingId(activeId));
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    flushSync(() => setLanguage(next));
+    if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
+  };
+
   const barRef = useRef<HTMLDivElement>(null);
+  const emberRef = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Önbellekteki menü hemen görünür, tazesi arkadan gelir.
   const load = useCallback(async () => {
     setFailed(false);
+    // Geç gelen veri yine de ekrana çıkar.
+    const timer = setTimeout(() => setFailed(true), LOAD_TIMEOUT);
+    const counted = <T,>(value: T) => {
+      loadStep();
+      return value;
+    };
     try {
       const [categories, products] = await Promise.all([
-        fetchCategories(),
-        fetchProducts(),
+        loadCategories().then(counted),
+        loadProducts().then(counted),
       ]);
       setData({ categories, products });
       writeMenuCache({ categories, products });
     } catch {
       setFailed(true);
+    } finally {
+      clearTimeout(timer);
     }
   }, []);
 
@@ -118,6 +186,10 @@ export function MenuPage() {
     const built = data ? buildSections(data.categories, data.products) : [];
     return kalandar ? regionalFirst(built) : built;
   }, [data, kalandar]);
+  useLayoutEffect(() => {
+    if (data) menuReady();
+    else if (failed) menuFailed();
+  }, [data, failed]);
   const searching = query.trim() !== "";
   const results = useMemo(
     () => searchSections(sections, query),
@@ -165,13 +237,12 @@ export function MenuPage() {
   // Doğrudan atlar: 170 ürün boyunca kaydırma animasyonu hem yavaş olur hem
   // aradaki bütün görselleri indirtir.
   const goToCategory = (categoryId: string) => {
-    flushSync(() => {
-      setIndexOpen(false);
-      setQuery("");
-    });
+    flushSync(() => setQuery(""));
     const heading = document.getElementById(headingId(categoryId));
     heading?.scrollIntoView({ block: "start" });
     heading?.focus({ preventScroll: true });
+    burn(emberRef.current);
+    nudge(heading?.closest("section")?.lastElementChild, "translateY(14px)");
   };
 
   const changeQuery = (value: string) => {
@@ -182,14 +253,22 @@ export function MenuPage() {
   };
 
   // Adresteki öbür parametreler (Kalandar önizlemesi) korunur.
-  const openProduct = (product: Product) => {
-    const params = new URLSearchParams(searchParams);
-    params.set(PRODUCT_PARAM, product.id);
-    navigate({ search: params.toString() }, { state: { fromMenu: true } });
-  };
+  // Kimliği sabit kalır: ürün açılınca listedeki 164 ürün yeniden çizilmez.
+  const openRef = useRef<(product: Product) => void>(() => {});
+  useLayoutEffect(() => {
+    openRef.current = (product) => {
+      const params = new URLSearchParams(searchParams);
+      params.set(PRODUCT_PARAM, product.id);
+      navigate({ search: params.toString() }, { state: { fromMenu: true } });
+    };
+  });
+  const openProduct = useCallback(
+    (product: Product) => openRef.current(product),
+    []
+  );
   const closeProduct = () => {
     if (location.state?.fromMenu) {
-      navigate(-1);
+      goBack();
       return;
     }
     const params = new URLSearchParams(searchParams);
@@ -213,24 +292,35 @@ export function MenuPage() {
 
   return (
     <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
-      <a href="#menu" className="skip-link">
+      <a
+        href="#menu"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          menuRef.current?.scrollIntoView();
+          menuRef.current?.focus();
+        }}
+      >
         {translations.skip_to_menu[language]}
       </a>
       <MenuHeader
         language={language}
         kalandar={kalandar}
-        onLanguageChange={setLanguage}
+        onLanguageChange={changeLanguage}
       />
 
       <div
         ref={barRef}
-        className="sticky top-0 z-20 border-b border-line bg-mist"
+        className="cubuk sticky top-0 z-20 border-b border-line bg-mist"
       >
-        <div className="mx-auto max-w-6xl">
-          <div className="flex gap-2 px-4 pt-2 lg:max-w-[720px] lg:py-3 lg:ps-[272px]">
-            <div role="search" className="relative min-w-0 flex-1">
+        {kalandar && (
+          <span ref={emberRef} aria-hidden="true" className="kor-cubugu" />
+        )}
+        <div className="cubuk-ic mx-auto max-w-6xl">
+          <div className="kenar flex flex-wrap gap-2 py-2 lg:py-3 lg:ps-[272px]">
+            <div role="search" className="relative min-w-0 flex-[1_1_7.5rem]">
               <Search
-                className="pointer-events-none absolute start-3 top-3 h-5 w-5 text-moss"
+                className="pointer-events-none absolute start-2.5 top-3 h-5 w-5 text-moss"
                 aria-hidden="true"
               />
               <input
@@ -247,8 +337,8 @@ export function MenuPage() {
                 aria-label={translations.search_label[language]}
                 placeholder={translations.search_label[language]}
                 className={clsx(
-                  "h-11 w-full rounded-md border border-reed bg-surface ps-10 text-lg text-ink placeholder:text-moss",
-                  query ? "pe-11" : "pe-2"
+                  "min-h-[2.75rem] w-full rounded-md border border-reed bg-surface ps-9 text-base min-[360px]:text-lg sm:ps-10 text-ink placeholder:text-moss",
+                  query ? "pe-11" : "pe-1"
                 )}
               />
               {query && (
@@ -265,23 +355,30 @@ export function MenuPage() {
                 </button>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => setIndexOpen(true)}
-              disabled={sections.length === 0}
-              aria-haspopup="dialog"
-              className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-reed bg-surface px-3 text-lg font-medium lg:hidden"
-            >
-              <LayoutList className="h-5 w-5" aria-hidden="true" />
-              {translations.categories_label[language]}
-            </button>
+            <LanguageButton
+              language={language}
+              open={panel === "dil"}
+              onOpen={() => openPanel("dil")}
+              onClose={() => goBack()}
+              onChange={(next) => goBack(() => changeLanguage(next))}
+            />
           </div>
           <div
             className={clsx(
-              "lg:hidden",
-              kalandar ? "min-h-[68px]" : "min-h-[44px]"
+              "flex lg:hidden",
+              kalandar ? "min-h-[66px]" : "min-h-[44px]"
             )}
           >
+            <button
+              type="button"
+              onClick={() => openPanel("kategori")}
+              disabled={sections.length === 0}
+              aria-haspopup="dialog"
+              className="flex min-w-[2.75rem] shrink-0 flex-col items-center justify-end border-b-[3px] border-b-transparent border-e border-e-line pe-3 ps-[var(--bas)] text-base font-medium leading-[1.7875]"
+            >
+              <LayoutList className="my-[3px] h-6 w-6" aria-hidden="true" />
+              {translations.categories_label[language]}
+            </button>
             {sections.length > 0 && (
               <CategoryTabs
                 sections={sections}
@@ -295,11 +392,11 @@ export function MenuPage() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl gap-8 px-4">
+      <div className="kenar mx-auto flex max-w-6xl gap-8">
         {sections.length > 0 && (
           <nav
             aria-label={translations.categories_label[language]}
-            className="sticky top-[69px] hidden max-h-[calc(100vh-69px)] w-56 shrink-0 self-start overflow-y-auto py-6 lg:block"
+            className="sticky top-[69px] hidden -ms-[7px] max-h-[calc(100vh-69px)] w-[231px] supports-[height:100dvh]:max-h-[calc(100dvh-69px)] shrink-0 self-start overflow-y-auto py-6 lg:block"
           >
             <CategoryIndex
               sections={sections}
@@ -358,6 +455,7 @@ export function MenuPage() {
                   key={product.id}
                   product={product}
                   language={language}
+                  photo="large"
                   categoryName={localName(category, language)}
                   onOpen={openProduct}
                 />
@@ -379,9 +477,50 @@ export function MenuPage() {
           )}
 
           {!searching &&
+            lastId &&
+            lastId !== sections[0]?.category.id &&
+            sections.some((x) => x.category.id === lastId) && (
+              <button
+                type="button"
+                onClick={() => goToCategory(lastId)}
+                className="flex min-h-[2.75rem] max-w-full flex-wrap items-center gap-x-2 py-2 text-start text-lg [overflow-wrap:anywhere]"
+              >
+                <span className="text-moss">
+                  {translations.last_viewed[language]}:
+                </span>
+                <span className="font-extrabold text-fiyat underline underline-offset-4">
+                  {localName(
+                    sections.find((x) => x.category.id === lastId)!.category,
+                    language
+                  )}
+                </span>
+              </button>
+            )}
+
+          {!searching &&
             sections.map((section, i) => {
               const { category, products } = section;
-              const density = rowDensity(section);
+              const density = rowDensity(category.id);
+              const lead =
+                density === "large" && products[0].image_url
+                  ? products[0]
+                  : null;
+              const rest = lead ? products.slice(1) : products;
+              const photo = !products.some((p) => p.image_url)
+                ? "none"
+                : density === "line"
+                  ? "small"
+                  : "large";
+              const rows = (list: Product[]) =>
+                list.map((product) => (
+                  <ProductRow
+                    key={product.id}
+                    product={product}
+                    language={language}
+                    photo={photo}
+                    onOpen={openProduct}
+                  />
+                ));
               return (
                 <section
                   key={category.id}
@@ -393,42 +532,35 @@ export function MenuPage() {
                       id={headingId(category.id)}
                       tabIndex={-1}
                       className={clsx(
-                        "jump-target min-w-0 font-display text-[32px] leading-tight outline-none",
+                        "jump-target min-w-0 font-display text-[clamp(1.625rem,8.2vw,2rem)] leading-tight outline-none",
+                        kalandar && "flex-[1_1_5.5em]",
                         !kalandar && "border-b-2 border-spruce pb-1"
                       )}
                     >
                       {localName(category, language)}
                     </h2>
-                    {kalandar && <Windows lit={i <= activeIndex} />}
+                    {kalandar && (
+                      <HouseWindows index={i} lit={i <= activeIndex} />
+                    )}
                   </div>
-                  {density === "line" ? (
+                  <div>
+                    {lead && (
+                      <div className="items-start gap-x-8 pt-4 lg:grid lg:grid-cols-2">
+                        <ul className="pb-2">
+                          <ProductCard
+                            product={lead}
+                            language={language}
+                            onOpen={openProduct}
+                          />
+                        </ul>
+                        {/* Geniş ekranda büyük görselin yanı boş kalmaz. */}
+                        <ul>{rows(rest.slice(0, BESIDE_LEAD))}</ul>
+                      </div>
+                    )}
                     <ul className={listClass}>
-                      {products.map((product) => (
-                        <ProductRow
-                          key={product.id}
-                          product={product}
-                          language={language}
-                          onOpen={openProduct}
-                        />
-                      ))}
+                      {rows(lead ? rest.slice(BESIDE_LEAD) : rest)}
                     </ul>
-                  ) : (
-                    <ul className="grid grid-cols-2 gap-x-4 gap-y-6 pt-4 lg:grid-cols-4">
-                      {products.map((product, n) => (
-                        <ProductCard
-                          key={product.id}
-                          product={product}
-                          language={language}
-                          lead={
-                            n === 0 &&
-                            (density === "large" || products.length === 1)
-                          }
-                          tall={products.length >= 5}
-                          onOpen={openProduct}
-                        />
-                      ))}
-                    </ul>
-                  )}
+                  </div>
                 </section>
               );
             })}
@@ -437,13 +569,13 @@ export function MenuPage() {
 
       {kalandar && data && !searching && <KalandarFire language={language} />}
 
-      {indexOpen && (
+      {panel === "kategori" && (
         <Sheet
           label={translations.categories_label[language]}
           closeLabel={translations.close_button[language]}
-          onClose={() => setIndexOpen(false)}
+          onClose={() => goBack()}
         >
-          <div className="px-4 pb-8 pt-4">
+          <div className="sheet-ic">
             <h2 className="pe-14 text-2xl font-extrabold">
               {translations.categories_label[language]}
             </h2>
@@ -452,8 +584,8 @@ export function MenuPage() {
               activeId={activeId}
               language={language}
               kalandar={kalandar}
-              onSelect={goToCategory}
-              className="mt-4 grid grid-cols-2 gap-x-2"
+              onSelect={(id) => goBack(() => goToCategory(id))}
+              className="-ms-[7px] mt-4 grid gap-x-2 min-[380px]:grid-cols-2"
             />
           </div>
         </Sheet>
@@ -461,8 +593,16 @@ export function MenuPage() {
 
       {openedProduct && openSection && (
         <ProductSheet
-          key={openedProduct.id}
           product={openedProduct}
+          siblings={openSection.products}
+          onShow={(p) => {
+            const params = new URLSearchParams(searchParams);
+            params.set(PRODUCT_PARAM, p.id);
+            navigate(
+              { search: params.toString() },
+              { replace: true, state: location.state }
+            );
+          }}
           categoryName={localName(openSection.category, language)}
           language={language}
           onClose={closeProduct}
@@ -472,23 +612,7 @@ export function MenuPage() {
   );
 }
 
-/** Ev cephesindeki iki pencere. */
-function Windows({ lit }: { lit: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 76 36"
-      className="h-9 w-[76px] shrink-0"
-      aria-hidden="true"
-    >
-      <path fill="#3d2514" d="M0 0h34v36H0zM42 0h34v36H42z" />
-      <path
-        className={clsx("pencere", lit && "pencere-yanik")}
-        d="M4 4h11v12H4zM19 4h11v12H19zM4 20h11v12H4zM19 20h11v12H19zM46 4h11v12H46zM61 4h11v12H61zM46 20h11v12H46zM61 20h11v12H61z"
-      />
-    </svg>
-  );
-}
-
+/** Veri gelene kadar satırların yeri. */
 function MenuSkeleton({ language }: { language: Language }) {
   return (
     <div role="status" className="pt-8">
@@ -497,11 +621,11 @@ function MenuSkeleton({ language }: { language: Language }) {
       {Array.from({ length: 7 }, (_, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 border-b border-line py-3"
+          className="flex items-center gap-3 border-b border-line py-2"
         >
+          <div className="aspect-square w-[88px] rounded-md bg-dew" />
           <div className="h-5 flex-1 rounded-md bg-dew" />
           <div className="h-5 w-14 rounded-md bg-dew" />
-          <div className="aspect-square w-24 rounded-md bg-dew" />
         </div>
       ))}
     </div>

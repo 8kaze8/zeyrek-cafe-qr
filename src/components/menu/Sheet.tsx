@@ -19,6 +19,10 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
     if (!dialog) return;
     const root = document.documentElement;
     dialog.showModal();
+    dialog
+      .querySelector<HTMLElement>("[data-kapat]")
+      ?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
     root.style.overflow = "hidden";
     return () => {
       root.style.overflow = "";
@@ -36,6 +40,10 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
         e.preventDefault();
         onClose();
       }}
+      // Tarayıcı onCancel'ı atlayıp pencereyi kendi kapatırsa durum geride kalmasın.
+      onClose={() => {
+        if (ref.current) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -46,8 +54,9 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
         <button
           type="button"
           onClick={onClose}
+          data-kapat
           aria-label={closeLabel}
-          className="absolute end-3 top-3 flex h-11 w-11 items-center justify-center rounded-md border border-reed bg-surface text-ink"
+          className="absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-md border border-reed bg-surface text-ink"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

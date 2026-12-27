@@ -2,9 +2,9 @@ import type { Category, Language, Product } from "../types/menu";
 
 /**
  * Satır yoğunluğu. Yemeği misafir görerek seçer, çayı ve kolayı adından bilir.
- * - large: ilk yemek büyük kart, kalanı kare kart (kahvaltı, ızgara, ana yemek)
- * - photo: kare kartlar (varsayılan; panelden eklenen yeni kategoriler de)
- * - line: yalnızca ad ve fiyat; görsel ürün detayında durur
+ * - large: ilk yemek büyük görselle, kalanı büyük fotoğraflı satır
+ * - photo: büyük fotoğraflı satır (varsayılan; panelden eklenen kategoriler de)
+ * - line: küçük fotoğraflı satır; daha çok ürün bir ekrana sığar
  * Şemada böyle bir alan yok. Kategori adı panelden değişebildiği için kimlikle
  * eşlenir.
  */
@@ -22,9 +22,8 @@ const DENSITY_BY_CATEGORY: Record<string, RowDensity> = {
   "-ONzGnjizjfvQ0LirnQI": "line", // Meşrubatlar
 };
 
-export function rowDensity({ category, products }: MenuSection): RowDensity {
-  if (!products.some((p) => p.image_url)) return "line";
-  return DENSITY_BY_CATEGORY[category.id] ?? "photo";
+export function rowDensity(categoryId: string): RowDensity {
+  return DENSITY_BY_CATEGORY[categoryId] ?? "photo";
 }
 
 export interface MenuSection {

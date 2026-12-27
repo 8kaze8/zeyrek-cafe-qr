@@ -32,7 +32,15 @@ export function readMenuCache(): MenuData | null {
     ) {
       return null;
     }
-    return data;
+    // Eski sürümden ya da yarım yazılmış kayıttan kalan bozuk satırlar menüyü
+    // düşürmesin; tazesi zaten arkadan gelir.
+    const usable = (item: { id?: unknown } | null) =>
+      typeof item?.id === "string";
+    const menu = {
+      categories: data.categories.filter(usable),
+      products: data.products.filter(usable),
+    };
+    return menu.categories.length && menu.products.length ? menu : null;
   } catch {
     return null;
   }

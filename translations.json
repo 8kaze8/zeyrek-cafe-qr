@@ -884,5 +884,47 @@
       "en": "Sausage Toast",
       "ar": "توست بالسجق"
     }
+  },
+  "language_change": {
+    "tr": "Dili değiştir",
+    "en": "Change language",
+    "ar": "تغيير اللغة"
+  },
+  "last_viewed": {
+    "tr": "Son baktığınız",
+    "en": "Last viewed",
+    "ar": "آخر ما شاهدته"
+  },
+  "prev_product": {
+    "tr": "Önceki ürün",
+    "en": "Previous product",
+    "ar": "المنتج السابق"
+  },
+  "next_product": {
+    "tr": "Sonraki ürün",
+    "en": "Next product",
+    "ar": "المنتج التالي"
+  },
+  "stove": {
+    "light": {
+      "tr": "Karşı evin sobasını yak",
+      "en": "Light the stove in the house across the lake",
+      "ar": "أشعل موقد البيت المقابل"
+    },
+    "add_log": {
+      "tr": "Sobaya odun at",
+      "en": "Add a log to the stove",
+      "ar": "أضف حطبًا إلى الموقد"
+    },
+    "hint": {
+      "tr": "Karanlık evlere dokun, sobaları yansın",
+      "en": "Tap the dark houses to light their stoves",
+      "ar": "المس البيوت المظلمة لتشعل مواقدها"
+    },
+    "all_lit": {
+      "tr": "Köyün bütün sobaları yandı",
+      "en": "Every stove in the village is lit",
+      "ar": "اشتعلت مواقد القرية كلها"
+    }
   }
 }

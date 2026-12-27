@@ -1,45 +1,37 @@
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
 import { MANI } from "../../lib/kalandar";
-import { Ihtiyar, KadinKiligi, Karakoncilo } from "./KalandarFigures";
+import { usePauseOffscreen } from "../../lib/motion";
+import { KadinKiligi, Karakoncilo } from "./KalandarFigures";
+import * as C from "./cizim";
 
 /** Gecenin sonu: oyuncular ateşin başında; mani ve Kalandar'ın ne olduğu. */
 export function KalandarFire({ language }: { language: Language }) {
   const text = translations.kalandar;
+  const ref = usePauseOffscreen<HTMLElement>();
   return (
-    <footer className="bg-[#0a141c] text-cream">
+    <footer ref={ref} className="bg-[#0a141c] text-cream">
       <svg
         viewBox="0 0 420 170"
         aria-hidden="true"
         className="mx-auto block h-auto w-full max-w-xl"
       >
-        <ellipse cx="210" cy="146" rx="205" ry="20" fill="#cfdde4" />
-        <ellipse cx="210" cy="146" rx="112" ry="12" fill="#f6dfa6" />
+        <path fill="#4b6b7d" d={C.ZEMIN} />
+        <path className="kor" fill="#f3cf86" d={C.KOR} />
         <g transform="translate(-212 8)">
           <Karakoncilo />
         </g>
         <g transform="translate(-226 8)">
           <KadinKiligi />
         </g>
-        <g transform="translate(748 8) scale(-1 1)">
-          <Ihtiyar />
-        </g>
         <path
-          stroke="#5f3c23"
-          strokeWidth="9"
-          strokeLinecap="round"
-          d="M186 148l48-10M186 138l48 10"
+          fill="#2c1b10"
+          d="M180 146l52-14 4 7-54 13zM184 134l50 11-1 8-52-11z"
         />
-        <path
-          fill="#d9622b"
-          d="M184 138q-10-24 8-42 2 10 8 12-4-24 14-42 0 20 12 30 4-6 4-12 14 26 2 54z"
-        />
-        <path
-          fill="#f2c766"
-          d="M196 138q-6-16 6-28 2 8 6 8 0-14 6-22 4 16 10 24 4 10-2 18z"
-        />
+        <path className="alev" fill="#d9622b" d={C.ALEV} />
+        <path className="alev alev-ic" fill="#f2c766" d={C.ALEV_IC} />
       </svg>
-      <div className="mx-auto grid max-w-4xl gap-6 px-4 pb-16 pt-6 lg:grid-cols-2 lg:gap-8">
+      <div className="mx-auto kenar grid max-w-6xl gap-6 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6 lg:grid-cols-2 lg:gap-8">
         <figure>
           <blockquote
             lang="tr"

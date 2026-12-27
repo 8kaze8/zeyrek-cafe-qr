@@ -1,0 +1,37 @@
+/* Paketten önce gelir; tek başına çalışır. */
+[data-kalandar] body{margin:0;background:#0e1b26}
+#soba{position:fixed;inset:0;z-index:60;overflow:hidden auto;display:flex;flex-direction:column;align-items:center;color:#f7ecdf;font:500 18px/1.35 "Alegreya Sans",Vazirmatn,system-ui,sans-serif;touch-action:manipulation;animation:s-son 0s 2.5s forwards}
+#soba.s-bitti{pointer-events:none;overflow:hidden}
+#s-gok{position:fixed;inset:0;background:#1c435c}
+#s-sahne{position:relative;flex:none;height:min(66vh,150vw);height:min(66dvh,150vw);aspect-ratio:360/560;margin-top:max(8px,env(safe-area-inset-top))}
+#soba-cizim{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+[dir=rtl] #s-sahne{transform:scaleX(-1)}
+#s-at{position:absolute;left:10%;top:50%;width:80%;height:38%;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#s-ilerleme{position:absolute;left:22%;top:67%;width:56%;height:6%;pointer-events:none}
+#s-yazi{position:relative;box-sizing:border-box;width:100%;max-width:32rem;padding:0 max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));text-align:center;color:#0b1620;margin-top:-12px}
+#s-yazi p{margin:0}
+#s-durum{font-weight:800;font-size:20px}
+#s-gec{min-height:44px;margin-top:10px;padding:8px 20px;border:0;border-radius:6px;background:#0e1b26;color:#f7ecdf;font:800 18px/1.3 "Alegreya Sans",Vazirmatn,system-ui,sans-serif;cursor:pointer}
+#soba :focus-visible{outline:3px solid #f2c766;outline-offset:2px}
+#s-gec:focus-visible{outline-color:#0e1b26}
+.s-isi{opacity:var(--isi,0)}
+.s-alev{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .3s ease-out}
+.s-alev.yan{transform:none}
+#s-parla,.s-odun,.s-kivilcim,.s-duman{transform-box:fill-box;transform-origin:50% 100%}
+.s-odun,.s-kivilcim,.s-duman{opacity:0}
+@media (max-height:480px){#s-sahne{height:62vh}#s-yazi{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;max-width:none;margin-top:0}#s-gec{margin:0}}
+@media (prefers-reduced-motion:no-preference){
+.s-alev.yan path{transform-box:fill-box;transform-origin:50% 100%;animation:s-alev .5s ease-in-out infinite alternate}
+.s-alev:nth-child(2n) path{animation-duration:.37s!important}
+.s-tuter .s-duman{animation:s-duman 1.5s linear infinite}
+.s-tuter .s-duman-1{animation-delay:.5s}.s-tuter .s-duman-2{animation-delay:1s}
+}
+@media (prefers-reduced-motion:reduce){.s-alev{transition:none}.s-tuter .s-duman-0{opacity:.7}}
+@keyframes s-alev{from{transform:scaleY(.86) skewX(-4deg)}to{transform:scaleY(1.1) skewX(4deg)}}
+@keyframes s-duman{0%{opacity:0;transform:translateY(6px) scale(.5)}25%{opacity:.85}100%{opacity:0;transform:translate(16px,-58px) scale(1.7)}}
+@keyframes s-son{to{visibility:hidden}}
+[data-gizli] #soba *{animation-play-state:paused}
+/* Uygulama hiç açılmazsa görünen mesaj. */
+#acilmadi{max-width:28rem;margin:0 auto;padding:96px 16px;text-align:center;color:#15241f;font:500 20px/1.4 "Alegreya Sans",Vazirmatn,system-ui,sans-serif}
+[data-kalandar] #acilmadi{color:#f7ecdf}
+#acilmadi button{min-height:48px;padding:8px 24px;border:0;border-radius:6px;background:#a3242b;color:#fff;font:inherit;font-weight:800;cursor:pointer}

@@ -30,7 +30,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ["Rakkas", "Georgia", "serif"],
+        display: ["Rakkas", "Rakkas Yedek", "Georgia", "serif"],
         menu: [
           '"Alegreya Sans"',
           "Vazirmatn",

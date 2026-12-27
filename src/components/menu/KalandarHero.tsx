@@ -1,23 +1,49 @@
-import type { ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import clsx from "clsx";
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
 import valley from "../../assets/kalandar-vadi.svg";
 import { MANI } from "../../lib/kalandar";
-import { Ihtiyar, KadinKiligi, Karakoncilo } from "./KalandarFigures";
+import { usePauseOffscreen } from "../../lib/motion";
+import { KadinKiligi, Karakoncilo } from "./KalandarFigures";
+import { DoorStove, VillageStoves } from "./VillageStoves";
+import * as C from "./cizim";
 
-/** Göl kıyısındaki evler: x, y, büyüklük. Işıkları sırayla yanar. */
-const VILLAGE: [number, number, number][] = [
-  [505, 398, 1],
-  [572, 404, 0.8],
-  [648, 402, 1.1],
-  [735, 406, 0.8],
-  [905, 404, 0.9],
-  [985, 402, 1.1],
-  [1066, 402, 0.8],
-  [1130, 396, 1],
-  [1240, 372, 0.9],
-  [1352, 344, 1],
-  [1492, 318, 0.9],
+/** Karşı kıyıda uyanık birkaç pencere: x, y. Işıkları sırayla yanar. */
+const VILLAGE: [number, number][] = [
+  [1168, 330],
+  [1192, 336],
+  [1484, 214],
+];
+
+/** Bütün sobalar yanınca uyanan pencereler. */
+const AWAKE: [number, number][] = [
+  [512, 366],
+  [538, 380],
+  [1046, 322],
+  [1070, 306],
+  [1092, 322],
+  [724, 408],
+  [752, 410],
+  [1118, 296],
+  [1140, 318],
+  [1240, 296],
+  [1290, 262],
+  [1432, 250],
+];
+
+/** Yağan taneler: yatay yer (%), düşme süresi ve başlangıç (sn). */
+const SNOW: [number, number, number][] = [
+  [6, 11, 2],
+  [17, 14, 9],
+  [29, 12, 5],
+  [38, 15, 13],
+  [49, 11, 8],
+  [58, 13, 1],
+  [68, 15, 6],
+  [77, 12, 10],
+  [87, 14, 3],
+  [95, 11, 6],
 ];
 
 interface KalandarHeroProps {
@@ -26,127 +52,155 @@ interface KalandarHeroProps {
   languages: ReactNode;
 }
 
-/** Uzungöl'de Kalandar gecesi: oyuncular gelir, kapı açılır. Bir kez oynar. */
+/** Uzungöl'de Kalandar gecesi: oyuncular gelir, kapı açılır, bir kez. Kar usulca sürer. */
 export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
+  const ref = usePauseOffscreen<HTMLElement>();
+  const [lit, setLit] = useState([false, false]);
+  const awake = lit.every(Boolean);
+  const text = translations.stove;
   return (
-    <header className="relative overflow-hidden bg-[#1d4058] text-cream">
-      <div aria-hidden="true" className="absolute inset-0 rtl:-scale-x-100">
+    <header
+      ref={ref}
+      className="relative overflow-hidden bg-[#1c435c] text-cream"
+    >
+      <div className="sahne absolute inset-x-0 bottom-0 h-[380px] rtl:-scale-x-100 lg:h-[calc(340px+10vw)]">
         <img
           src={valley}
+          data-soba-sahne=""
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-bottom"
         />
         <svg
           viewBox="0 0 1600 600"
           preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"
           className="absolute inset-0 h-full w-full"
         >
-          {/* Telefonda yazının altına düşen birkaç kar tanesi. */}
-          <path
-            className="lg:hidden"
-            stroke="#e6eef1"
-            strokeWidth="5"
-            strokeLinecap="round"
-            d="M492 372h0M548 352h0M612 366h0M690 358h0M770 374h0M520 470h0M596 440h0"
-          />
-          {VILLAGE.map(([x, y, s], i) => (
-            <g
-              key={x}
-              className={x < 760 ? "lg:hidden" : undefined}
-              transform={`translate(${x} ${y}) scale(${s})`}
-            >
-              <path fill="#4f321d" d="M-17-16h34V6h-34z" />
-              <path fill="#cfdde4" d="M-22-15L0-31l22 16z" />
-              <g
+          {VILLAGE.map(([x, y], i) => (
+            <g key={x} className={x < 700 ? "lg:hidden" : undefined}>
+              <path
+                fill="#7f9cac"
+                d={`M${x - 9} ${y - 2}l12-10 15 9-3 2-10-2z`}
+              />
+              <path
                 className="isik"
-                style={{ animationDelay: `${0.2 + ((i * 5) % 14) * 0.14}s` }}
-              >
-                <path fill="#f2c766" d="M-11-10h7v8h-7zM4-10h7v8H4z" />
-                {/* Yalnız göl kıyısındaki evler suya yansır. */}
-                {y >= 396 && (
-                  <path
-                    fill="#f2c766"
-                    opacity=".55"
-                    d="M-10 20h5v16h-5zM5 20h5v11H5zM-9 40h3v9h-3zM6 35h3v8H6z"
-                  />
-                )}
-              </g>
+                style={{ animationDelay: `${0.2 + i * 0.16}s` }}
+                fill="#f2b84b"
+                d={
+                  `M${x} ${y}l9-1 1 11-9 .5z` +
+                  (y > 390 ? `M${x + 2} ${y + 34}l5 0-1 14-3-2z` : "")
+                }
+              />
             </g>
           ))}
-          {/* Geniş ekranda yazı solda, oyuncular sağda durur. */}
+          {AWAKE.map(([x, y], i) => (
+            <path
+              key={x}
+              className={clsx("uyanan", x < 700 && "lg:hidden")}
+              style={{
+                opacity: awake ? 1 : 0,
+                transitionDelay: awake ? `${0.15 + i * 0.07}s` : "0s",
+              }}
+              fill="#f2b84b"
+              d={
+                `M${x} ${y}l8-1 1 10-8 .5z` +
+                (y > 400 ? `M${x + 2} ${y + 26}l5 0-1 14-3-2z` : "")
+              }
+            />
+          ))}
+          {/* Tek ışık açılan kapıdır. Geniş ekranda yazı solda, sahne sağda. */}
           <g className="lg:translate-x-[370px]">
-            <g transform="translate(148 340) scale(1.5)">
-              <g className="kapi-isigi">
-                <path fill="#f6dfa6" d="M500 135h28l-26 34h-66z" />
+            <path className="kapi-isigi" fill="#f3cf86" d={C.HUZME} />
+            <path fill="#120d0a" d={C.DUVAR} />
+            <path fill="#8a6a48" d={C.KIRIS} />
+            <path fill="#5b6a72" d={C.TAS} />
+            <path fill="#5b6a72" d={C.BACA} />
+            <path fill="#dfe8ec" d={C.BACA_KAR} />
+            <path fill="#120d0a" d={C.CATI} />
+            <path fill="#dfe8ec" d={C.CATI_KAR} />
+            <path fill="#7f9cac" d={C.CATI_KESIK} />
+            <path fill="#6b4528" d={C.KASA} />
+            <path fill="#1d120a" d={C.KAPI} />
+            <path className="kapi-isigi" fill="#f5b942" d={C.KAPI} />
+            <path fill="#f5b942" stroke="#6b4528" strokeWidth="6" d={C.CAM} />
+            <path
+              fill="#3a2414"
+              d="M1019 446l5 0 1 46-5 0zM990 467l65-1 0 4-65 1z"
+            />
+          </g>
+        </svg>
+        <VillageStoves
+          language={language}
+          lit={lit}
+          onLight={(i) => setLit((old) => old.map((on, k) => on || k === i))}
+        />
+        <DoorStove language={language} />
+        <svg
+          viewBox="0 0 1600 600"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <g className="lg:translate-x-[370px]">
+            <g className="gezgin">
+              <path fill="#2c4a5c" d={C.GOLGE} />
+              <g transform="translate(-68 313) scale(1.72)">
+                <g className="adim adim-2">
+                  <g transform="translate(42 1)">
+                    <KadinKiligi />
+                  </g>
+                </g>
               </g>
-              <path fill="#7a4f2f" d="M490 76h94v58h-94z" />
-              <path
-                stroke="#5f3c23"
-                strokeWidth="1.5"
-                d="M490 90h94M490 104h94M490 118h94"
-              />
-              <path fill="#6d8794" d="M487 126h100v12H487z" />
-              <path fill="#4a2e1a" d="M498 89h34v49h-34z" />
-              <path fill="#2c1b10" d="M502 93h26v45h-26z" />
-              <path
-                className="kapi-isigi"
-                fill="#f2c766"
-                d="M502 93h26v45h-26z"
-              />
-              <path
-                fill="#f2c766"
-                stroke="#4a2e1a"
-                strokeWidth="3"
-                d="M553 92h22v19h-22z"
-              />
-              <path
-                stroke="#4a2e1a"
-                strokeWidth="2"
-                d="M564 92v19M553 101.500h22"
-              />
-              <path fill="#5f3c23" d="M476 80l61-36 61 36v5H476z" />
-              <path
-                fill="#f5f7f5"
-                d="M470 78q32-20 67-41 35 21 67 41-6 7-14 1-10 7-20 0-9 6-17 0-8 7-18 0-9 6-18 0-10 7-19 0-14 6-28-1z"
-              />
-              {[540, 547].map((x) => (
-                <path
-                  key={x}
-                  fill="#e3a93b"
-                  d={`M${x - 3} 88q0-4 3-4t3 4v8q0 5-3 5t-3-5z`}
-                />
-              ))}
-              <g className="gezgin">
+              <g transform="translate(142 278) scale(1.98)">
                 <g className="adim">
                   <Karakoncilo />
-                </g>
-                <g className="adim adim-2">
-                  <KadinKiligi />
-                </g>
-                <g className="adim">
-                  <Ihtiyar />
                 </g>
               </g>
             </g>
           </g>
         </svg>
+        {SNOW.map(([x, duration, start]) => (
+          <span
+            key={x}
+            aria-hidden="true"
+            className="kar-tanesi"
+            style={
+              {
+                left: `${x}%`,
+                "--sure": `${duration}s`,
+                "--bas": `${-start}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
       </div>
-      <div className="relative mx-auto flex h-[360px] max-w-6xl flex-col px-4 pt-3 lg:h-[calc(340px+10vw)] lg:pt-6">
-        <div className="flex items-start justify-between">
+      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[190px] min-[360px]:pb-[165px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
+        <div className="pointer-events-auto flex flex-wrap items-start justify-between gap-x-5 gap-y-2">
           {logo}
           {languages}
         </div>
         <p
           lang="tr"
           dir="ltr"
-          className="mt-2 font-display text-[clamp(30px,9.2vw,38px)] leading-[1.05] lg:mt-6 lg:text-[56px]"
+          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-6 lg:text-[3.5rem]"
           style={{ textAlign: language === "ar" ? "right" : "left" }}
         >
           <span className="block">{MANI[0]}</span>
           <span className="block">{MANI[1]}</span>
         </p>
-        <p className="mt-1 max-w-md text-base leading-snug lg:max-w-none xl:text-lg">
+        <p className="mt-1 max-w-md text-base leading-snug [text-wrap:balance] xl:text-lg">
           {translations.kalandar.hero[language]}
+        </p>
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0">
+        <p
+          role="status"
+          className={clsx(
+            "kenar mx-auto max-w-6xl pb-0.5 text-base leading-tight text-[#0b1620]",
+            awake && "font-extrabold"
+          )}
+        >
+          {awake ? text.all_lit[language] : text.hint[language]}
         </p>
       </div>
     </header>
