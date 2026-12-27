@@ -170,6 +170,14 @@
     padding: 1rem 1rem calc(2rem + env(safe-area-inset-bottom));
   }
 
+  /* Alttaki düğme sayfanın sonunu ve odaklanan satırı örtmesin. */
+  :root:has(.garson-cubugu) {
+    scroll-padding-bottom: 5rem;
+  }
+  :has(> .garson-cubugu) {
+    padding-bottom: calc(4.1rem + env(safe-area-inset-bottom));
+  }
+
   .skip-link {
     @apply sr-only;
   }

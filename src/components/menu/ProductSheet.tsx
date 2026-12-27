@@ -7,6 +7,7 @@ import { nudge } from "../../lib/motion";
 import { ProductImage } from "./ProductImage";
 import { LanguageButton } from "./LanguagePicker";
 import { Sheet } from "./Sheet";
+import { AddToWaiterList } from "./WaiterList";
 
 interface ProductSheetProps {
   product: Product;
@@ -16,6 +17,7 @@ interface ProductSheetProps {
   onShow: (product: Product) => void;
   onClose: () => void;
   onLanguage: () => void;
+  onWaiter: () => void;
 }
 
 export function ProductSheet({
@@ -26,6 +28,7 @@ export function ProductSheet({
   onShow,
   onClose,
   onLanguage,
+  onWaiter,
 }: ProductSheetProps) {
   const name = localName(product, language);
   const description = product[`description_${language}`];
@@ -117,6 +120,12 @@ export function ProductSheet({
               </bdi>
             </p>
           )}
+          <AddToWaiterList
+            key={product.id}
+            product={product}
+            language={language}
+            onOpen={onWaiter}
+          />
           {siblings.length > 1 && (
             <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-3">
               {(

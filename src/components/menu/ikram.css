@@ -14,6 +14,9 @@
   width: min(20rem, 100vw - 96px);
   pointer-events: none;
 }
+:has(> .garson-cubugu) > .davet {
+  bottom: max(4.75rem + env(safe-area-inset-bottom), var(--cubuk-ustu, 0px));
+}
 .davet-figur {
   flex: none;
   width: 68px;

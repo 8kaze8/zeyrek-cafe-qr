@@ -885,6 +885,38 @@
       "ar": "توست بالسجق"
     }
   },
+  "waiter": {
+    "add": {
+      "tr": "Listeme ekle",
+      "en": "Add to my list",
+      "ar": "أضف إلى قائمتي"
+    },
+    "show": {
+      "tr": "Garsona göster",
+      "en": "Show the waiter",
+      "ar": "اعرض على النادل"
+    },
+    "note": {
+      "tr": "Bu liste sipariş göndermez. Ekranı garsona gösterin.",
+      "en": "This list does not send an order. Show this screen to the waiter.",
+      "ar": "هذه القائمة لا ترسل طلبًا. اعرض هذه الشاشة على النادل."
+    },
+    "clear": {
+      "tr": "Listeyi temizle",
+      "en": "Clear the list",
+      "ar": "امسح القائمة"
+    },
+    "less": {
+      "tr": "Azalt",
+      "en": "One less",
+      "ar": "إنقاص"
+    },
+    "more": {
+      "tr": "Çoğalt",
+      "en": "One more",
+      "ar": "زيادة"
+    }
+  },
   "language_change": {
     "tr": "Dili değiştir",
     "en": "Change language",

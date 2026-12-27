@@ -122,3 +122,9 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Dil değişince ekranın başındaki ürün, arama ve açık ayrıntı yerinde kalır.
 - Arapçada düzen sağdan başlar. Logo, fotoğraf ve sahne çizimi aynalanmaz;
   geniş ekranda ev yazının karşısına, sola geçer.
+
+## Garsona göster
+
+- Ürün ayrıntısından listeye eklenir. Ekranda büyük harfle Türkçe ad ve adet,
+  altında misafirin dilindeki ad yazar. Tutar ve sipariş düğmesi yoktur.
+- Liste yalnız telefonda durur. Boşken alttaki düğme görünmez.

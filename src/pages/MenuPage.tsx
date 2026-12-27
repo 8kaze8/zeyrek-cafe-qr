@@ -16,6 +16,8 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
+import { WaiterBar, WaiterSheet } from "../components/menu/WaiterList";
+import { useWaiterList } from "../lib/waiterList";
 import {
   BarLanguageButton,
   LanguageSheet,
@@ -56,7 +58,7 @@ const KarakonciloIkram = lazy(() =>
 const LANGUAGE_KEY = "selectedLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
-type Panel = "dil" | "kategori" | "karakoncilo";
+type Panel = "dil" | "kategori" | "karakoncilo" | "garson";
 
 function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
@@ -221,6 +223,27 @@ export function MenuPage() {
     if (data) menuReady();
     else if (failed) menuFailed();
   }, [data, failed]);
+  // Listeye eklenip sonra menüden kalkan ürün gösterilmez.
+  const waiterList = useWaiterList();
+  const waiterItems = useMemo(
+    () =>
+      sections
+        .flatMap((section) => section.products)
+        .filter((product) => waiterList[product.id])
+        .map((product) => ({ product, count: waiterList[product.id] })),
+    [sections, waiterList]
+  );
+  // Liste boşalınca penceresi de kapanır.
+  const waiterEmpty = panel === "garson" && !!data && waiterItems.length === 0;
+  useEffect(() => {
+    if (waiterEmpty)
+      goBack(() => {
+        if (document.activeElement === document.body)
+          menuRef.current?.focus({ preventScroll: true });
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- goBack her çizimde yenilenir
+  }, [waiterEmpty]);
+
   // Kutudaki harf hemen görünür, liste hemen ardından yetişir.
   const search = useDeferredValue(query);
   const searching = search.trim() !== "";
@@ -465,8 +488,7 @@ export function MenuPage() {
             language={language}
             busy={
               searching ||
-              panel === "dil" ||
-              panel === "kategori" ||
+              (panel !== null && panel !== "karakoncilo") ||
               !!openedProduct
             }
             open={panel === "karakoncilo"}
@@ -642,6 +664,22 @@ export function MenuPage() {
           language={language}
           onClose={closeProduct}
           onLanguage={() => openPanel("dil")}
+          onWaiter={() => openPanel("garson")}
+        />
+      )}
+
+      {waiterItems.length > 0 && (
+        <WaiterBar
+          count={waiterItems.reduce((sum, { count }) => sum + count, 0)}
+          language={language}
+          onOpen={() => openPanel("garson")}
+        />
+      )}
+      {panel === "garson" && waiterItems.length > 0 && (
+        <WaiterSheet
+          items={waiterItems}
+          language={language}
+          onClose={() => goBack()}
         />
       )}
 
