@@ -180,8 +180,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
         <p
           lang="tr"
           dir="ltr"
-          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-4 lg:text-[3.5rem] lg:rtl:text-[42px]"
-          style={{ textAlign: language === "ar" ? "right" : "left" }}
+          className="mt-2 text-left font-display text-[clamp(1.75rem,8.2vw,2.125rem)] leading-[1.05] lg:mt-4 lg:text-[3.5rem] lg:rtl:text-right lg:rtl:text-[42px]"
         >
           <span className="block">{MANI[0]}</span>
           <span className="block">{MANI[1]}</span>

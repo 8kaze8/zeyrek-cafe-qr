@@ -136,8 +136,8 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Köyde iki karanlık ev dokununca yanar; kapıdaki sobaya odun atılır. Kategori evleri yalnız kategoriye götürür.
 - Kapıdaki soba odun attıkça harlanır: seviye 0-5, odun atılmazsa 4 sn'de bir iner.
   Alev, ışık, kıvılcım ve duman seviyeyi izler. Duman en çok 8 sabit parçadır.
-- Duman yazının arkasından geçer. Yazıyla çakıştığı dar ekranda ve Arapça telefonda koyulaşır, duman yazıyı 4,5:1 altına
-  düşürmemeli; geçen kıvılcım bir an düşürebilir.
+- Duman yazıya değmez: mani telefonda üç dilde de solda, bacanın solunda biter. Yazı büyütülüp çakışırsa duman
+  arkada ve koyu kalır.
 - Kategori geçişinde kor çubuğu 380 ms sürer, dokunmayı almaz.
 
 ## Dil ve yön

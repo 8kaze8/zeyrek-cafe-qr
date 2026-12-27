@@ -29,8 +29,13 @@ export function KalandarTorbasi(props: KalandarTorbasiProps) {
     return () => observer.disconnect();
   }, [near]);
 
-  // Oyunun boyu kadar yer: inince alttaki ateş kaymaz.
-  const space = <div ref={ref} className="h-[455px] lg:h-[358px]" />;
+  // Oyunun boyu kadar yer (çizim 320x208, gerisi yazı): inince alttaki ateş kaymaz.
+  const space = (
+    <div
+      ref={ref}
+      className="h-[calc(10.625rem+min(100vw-2rem,24rem)*0.65)] lg:h-[calc(6.75rem+24rem*0.65)]"
+    />
+  );
   if (!near) return space;
   return (
     <Suspense fallback={space}>

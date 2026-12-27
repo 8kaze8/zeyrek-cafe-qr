@@ -16,7 +16,9 @@ export const ONE_CIKAN_URUNLER: OneCikanUrun[] = [];
 
 const NARGILE_ID = "-OS4nuud8COviijGXihQ";
 /** Kategori panelden yeniden açılırsa id değişir; adı da bakılır. */
-const NARGILE = /nargile|shisha|hookah|نرجيل|شيش/;
+/** "شيش" tek başına şiş demektir (شيش دجاج: Tavuk Şiş); شيشة normalizeText'ten
+ *  "شيشه" çıkar. */
+const NARGILE = /nargile|shisha|hookah|نرجيل|شيشه/;
 const isNargile = (item: {
   name_tr: string;
   name_en: string | null;
