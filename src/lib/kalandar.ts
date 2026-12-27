@@ -21,7 +21,7 @@ export function isKalandar(preview: string | null): boolean {
  * açılmaz. Kural metni ve kapsam: src/lib/ikram.ts. Kalandar kapalıysa bu da
  * kapalıdır.
  */
-export const KARAKONCILO_IKRAM = false;
+export const KARAKONCILO_IKRAM = true;
 
 /** Önizleme: ?ikram=1 "Deneme" yazısıyla açar, ?ikram=yeni günlük hakkı da siler. */
 export const IKRAM_PARAM = "ikram";
