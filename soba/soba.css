@@ -14,6 +14,7 @@
 #soba :focus-visible{outline:3px solid #f2c766;outline-offset:2px}
 #s-gec:focus-visible{outline-color:#0e1b26}
 .s-isi{opacity:var(--isi,0)}
+#s-dolgu{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 /* --har: atılan odunla artan ateş (0-5). İlerlemeden bağımsızdır. */
 .s-har-isi{opacity:calc(var(--har,0)*.19);transition:opacity var(--gecis,.3s) ease-out}
 .s-har{transform-box:fill-box;transform-origin:50% 100%;transform:scale(calc(1 + var(--har,0)*.03),calc(1 + var(--har,0)*.2));transition:transform var(--gecis,.3s) ease-out}

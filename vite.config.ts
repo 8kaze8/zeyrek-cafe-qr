@@ -8,6 +8,12 @@ import { KALANDAR_ACIK, KALANDAR_PARAM } from "./src/lib/kalandar";
 const STEPS = 6;
 
 /**
+ * WebKit (iPhone), 200 karakterden az yazısı olan sayfayı boş sayar ve paket
+ * inene kadar çizmez; soba donuk kalırdı. Görünmez, okunmaz, soba ile kalkar.
+ */
+const WEBKIT_FILL = `<div id="s-dolgu" aria-hidden="true">${"·".repeat(320)}</div>`;
+
+/**
  * Gece renklerini ve yükleme sobasını (soba/) uygulamadan önce açar, menü
  * verisini uygulamayla aynı anda ister (src/lib/earlyMenu.ts). Hepsi
  * index.html'e gömülür: soba, paket daha inerken ekrandadır.
@@ -35,7 +41,7 @@ function kalandarFirstPaint(): Plugin {
         tag: "div",
         attrs: { id: "soba", "data-adim": String(STEPS) },
         injectTo: "body-prepend",
-        children: `<div id="s-gok"></div><div id="s-sahne">${read("soba.svg")}<div id="s-ilerleme" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="${STEPS}"></div><button id="s-at" type="button"></button></div><div id="s-yazi"><p id="s-durum"></p><p id="s-hareket"></p><button id="s-gec" type="button"></button></div>`,
+        children: `${WEBKIT_FILL}<div id="s-gok"></div><div id="s-sahne">${read("soba.svg")}<div id="s-ilerleme" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="${STEPS}"></div><button id="s-at" type="button"></button></div><div id="s-yazi"><p id="s-durum"></p><p id="s-hareket"></p><button id="s-gec" type="button"></button></div>`,
       },
       {
         tag: "script",
