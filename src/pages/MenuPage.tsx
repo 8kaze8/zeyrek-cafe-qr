@@ -18,10 +18,7 @@ import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
 import { WaiterBar, WaiterSheet } from "../components/menu/WaiterList";
 import { useWaiterList } from "../lib/waiterList";
-import {
-  BarLanguageButton,
-  LanguageSheet,
-} from "../components/menu/LanguagePicker";
+import { LanguageSheet } from "../components/menu/LanguagePicker";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
@@ -444,10 +441,6 @@ export function MenuPage() {
                 </button>
               )}
             </div>
-            <BarLanguageButton
-              language={language}
-              onOpen={() => openPanel("dil")}
-            />
           </div>
           <div
             className={clsx(

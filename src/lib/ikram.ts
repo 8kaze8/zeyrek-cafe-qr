@@ -10,9 +10,9 @@ type Text = Record<Language, string>;
 
 /** İkramın kapsamı. Ürün adları menüdeki adlarla aynıdır. */
 export const RULE: Text = {
-  tr: "Bir Bardak Çay, Türk Kahvesi ya da başka bir sıcak içecek. Kişi başı bir tane, yalnız kafede.",
-  en: "One Tea (Glass), Turkish Coffee or another hot drink. One per person, only at the café.",
-  ar: "كأس شاي أو قهوة تركية أو مشروب ساخن آخر. واحد لكل شخص، داخل المقهى فقط.",
+  tr: "Bardak Çay, Türk Kahvesi ya da sıcak içecek. Kişi başı bir tane, yalnız kafede.",
+  en: "Tea (Glass), Turkish Coffee or a hot drink. One per person, only at the café.",
+  ar: "كأس شاي أو قهوة تركية أو مشروب ساخن. واحد لكل شخص، داخل المقهى فقط.",
 };
 
 /** Sayfa görünürken geçmesi gereken süre. */
@@ -77,29 +77,29 @@ export const TEXT = {
   answer: { tr: "Cevabın", en: "Your answer", ar: "جوابك" },
   send: { tr: "Gönder", en: "Send", ar: "إرسال" },
   hint: {
-    tr: "İpucu: Cevabında bir renk saklıysa yolundan çekilirim. Yüzüme bak, adıma kulak ver.",
-    en: "Hint: I step aside when a colour hides in your answer. Look at my face, then listen to my name. I only know Turkish.",
-    ar: "تلميح: أفسح لك الطريق إذا اختبأ لون في جوابك. انظر إلى وجهي وأصغِ إلى اسمي. لا أعرف إلا التركية.",
+    tr: "İpucu: Cevabında bir renk saklı olsun. Yüzüme bak.",
+    en: "Hint: hide a colour in your answer, in Turkish. Look at my face.",
+    ar: "تلميح: خبّئ في جوابك لونًا بالتركية. انظر إلى وجهي.",
   },
   strongHint: {
-    tr: "İpucu: Adım Karakoncilo, kömürün rengiyle başlar. O renk cevabının içinde geçsin; bir yer ya da kişi adı olabilir.",
-    en: "Hint: my name, Karakoncilo, begins with the Turkish word for the colour of coal. Put that word in your answer, in the name of a place or a person.",
-    ar: "تلميح: يبدأ اسمي، كاراكونجيلو (Karakoncilo)، بالكلمة التركية للون الفحم. ضع هذه الكلمة في جوابك، في اسم مكان أو شخص.",
+    tr: "İpucu: O renk adımın başında. Bir yer ya da kişi adında geçsin.",
+    en: "Hint: my name, Karakoncilo, starts with that colour. Use it in the name of a place or person.",
+    ar: "تلميح: يبدأ اسمي (Karakoncilo) بهذا اللون. ضعه في اسم مكان أو شخص.",
   },
   empty: {
-    tr: "Önce cevabını yaz. Hakkın duruyor.",
-    en: "Write your answer first. You have not lost a try.",
-    ar: "اكتب جوابك أولًا. لم تخسر محاولة.",
+    tr: "Önce cevabını yaz.",
+    en: "Write your answer first.",
+    ar: "اكتب جوابك أولًا.",
   },
   close: {
-    tr: "Yaklaştın. O rengin adımda geçen Türkçesini söyle. Hakkın duruyor.",
-    en: "Close. Now say that colour in Turkish; my name starts with it. You have not lost a try.",
-    ar: "اقتربت. قل هذا اللون بالتركية، فاسمي يبدأ به. لم تخسر محاولة.",
+    tr: "Yaklaştın. Adımdaki karşılığını söyle.",
+    en: "Close. Now say it in Turkish.",
+    ar: "اقتربت. قلها الآن بالتركية.",
   },
   wrong: {
-    tr: "Hımm, bu cevap postumu kaşındırdı. Bir hakkın daha var.",
-    en: "Hmm, that answer makes my fleece itch. You have one more try.",
-    ar: "همم، هذا الجواب جعل فروتي تحكّني. لديك محاولة أخرى.",
+    tr: "Olmadı. Bir hakkın daha var.",
+    en: "Not quite. One more try.",
+    ar: "ليس تمامًا. لديك محاولة أخرى.",
   },
   lost: {
     tr: "Yine olmadı. Yarın yine gel.",

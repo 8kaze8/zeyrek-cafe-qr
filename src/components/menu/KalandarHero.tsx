@@ -57,7 +57,6 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
   const ref = usePauseOffscreen<HTMLElement>();
   const [lit, setLit] = useState([false, false]);
   const awake = lit.every(Boolean);
-  const text = translations.stove;
   return (
     <header
       ref={ref}
@@ -178,7 +177,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           />
         ))}
       </div>
-      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[190px] min-[360px]:pb-[165px] max-lg:rtl:pb-[196px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
+      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[196px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
         <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {logo}
           {languages}
@@ -186,27 +185,16 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
         <p
           lang="tr"
           dir="ltr"
-          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-6 lg:text-[3.5rem]"
+          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-6 lg:text-[3.5rem] lg:rtl:text-[42px]"
           style={{ textAlign: language === "ar" ? "right" : "left" }}
         >
           <span className="block">{MANI[0]}</span>
           <span className="block">{MANI[1]}</span>
         </p>
-        <p className="mt-1 max-w-md max-[480px]:max-w-[18rem] text-base leading-snug [text-wrap:balance] xl:text-lg">
-          {translations.kalandar.hero[language]}
-        </p>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0">
-        <p
-          role="status"
-          className={clsx(
-            "kenar mx-auto max-w-6xl pb-0.5 text-base leading-tight text-[#0b1620]",
-            awake && "font-extrabold"
-          )}
-        >
-          {awake ? text.all_lit[language] : text.hint[language]}
-        </p>
-      </div>
+      <p role="status" className="sr-only">
+        {awake && translations.stove.all_lit[language]}
+      </p>
     </header>
   );
 }

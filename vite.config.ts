@@ -41,7 +41,7 @@ function kalandarFirstPaint(): Plugin {
         tag: "div",
         attrs: { id: "soba", "data-adim": String(STEPS) },
         injectTo: "body-prepend",
-        children: `${WEBKIT_FILL}<div id="s-gok"></div><div id="s-sahne">${read("soba.svg")}<div id="s-ilerleme" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="${STEPS}"></div><button id="s-at" type="button"></button></div><div id="s-yazi"><p id="s-durum"></p><p id="s-hareket"></p><button id="s-gec" type="button"></button></div>`,
+        children: `${WEBKIT_FILL}<div id="s-gok"></div><div id="s-sahne">${read("soba.svg")}<div id="s-ilerleme" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="${STEPS}"></div><button id="s-at" type="button"></button></div><button id="s-gec" type="button"></button>`,
       },
       {
         tag: "script",

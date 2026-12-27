@@ -172,8 +172,7 @@ let lake = "";
 for (let i = 0; i < 26; i++) { const x = r() * 1600, y = 428 + r() * 32, l = 40 + r() * 120; lake += gouge(x, y, x + l, y + j(2), 1.1); }
 let ground = cut([[-20, 474], [260, 462], [560, 470], [900, 460], [1250, 468], [1620, 456], [1620, 610], [-20, 610]], 2.5, 30), gcuts = "";
 for (let i = 0; i < 46; i++) { const x = r() * 1560, y = 480 + r() * r() * 110, l = 40 + r() * 110; const cutLine = gouge(x, y, x + l, y + 3 + j(5), 1.4 + r() * 1.8);
-  // En altta ipucu yazısı durur; orada kar düz kalır.
-  if (y < 556) gcuts += cutLine; }
+  gcuts += cutLine; }
 const p = (f, d) => '<path fill="' + f + '" d="' + d + '"/>';
 writeFileSync("src/assets/kalandar-vadi.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">' +
   p("#1c435c", "M0 0h1600v600H0z") + p("#143247", far) + p("#33586e", farSnow) +

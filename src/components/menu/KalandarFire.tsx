@@ -5,7 +5,7 @@ import { usePauseOffscreen } from "../../lib/motion";
 import { KadinKiligi, Karakoncilo } from "./KalandarFigures";
 import * as C from "./cizim";
 
-/** Gecenin sonu: oyuncular ateşin başında; mani ve Kalandar'ın ne olduğu. */
+/** Gecenin sonu: oyuncular ateşin başında; mani ve anlamı. */
 export function KalandarFire({ language }: { language: Language }) {
   const text = translations.kalandar;
   const ref = usePauseOffscreen<HTMLElement>();
@@ -31,7 +31,7 @@ export function KalandarFire({ language }: { language: Language }) {
         <path className="alev" fill="#d9622b" d={C.ALEV} />
         <path className="alev alev-ic" fill="#f2c766" d={C.ALEV_IC} />
       </svg>
-      <div className="mx-auto kenar grid max-w-6xl gap-6 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6 lg:grid-cols-2 lg:gap-8">
+      <div className="mx-auto kenar max-w-6xl pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6">
         <figure>
           <blockquote
             lang="tr"
@@ -49,7 +49,6 @@ export function KalandarFire({ language }: { language: Language }) {
             {text.mani_note[language]}
           </figcaption>
         </figure>
-        <p className="text-lg leading-relaxed">{text.about[language]}</p>
       </div>
     </footer>
   );

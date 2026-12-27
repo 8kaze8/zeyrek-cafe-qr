@@ -68,7 +68,10 @@ interface VillageStovesProps {
   onLight: (index: number) => void;
 }
 
-/** Eve dokununca sobası yanar: pencere ışır, baca tüter. Yanan sobaya odun atılır. */
+/**
+ * Eve dokununca sobası yanar: pencere ışır, baca tüter. Yanan sobaya odun atılır.
+ * Karanlık pencerede ara sıra kıpırdayan zayıf ışık dokunulabileceğini anlatır.
+ */
 export function VillageStoves({ language, lit, onLight }: VillageStovesProps) {
   const text = translations.stove;
   return (
@@ -95,7 +98,11 @@ export function VillageStoves({ language, lit, onLight }: VillageStovesProps) {
             <path fill="#1d120a" d={C.EV_KAPI} />
             <path fill="#2f4c5e" d={C.EV_CAM} />
             {!lit[i] && (
-              <path className="kor" fill="#e2682c" d="M-14-7l3-5 3 5-3 1z" />
+              <path
+                className={`cam-daveti cam-daveti-${i + 1}`}
+                fill="#f5b942"
+                d={C.EV_CAM}
+              />
             )}
             <path
               className="ev-isigi"
@@ -118,9 +125,13 @@ export function VillageStoves({ language, lit, onLight }: VillageStovesProps) {
 /**
  * Oyuncuların kapısını çaldığı ev: sobası baştan yanıktır. Her odun ateşi bir
  * seviye harlar, atılmazsa yavaşça iner. Seviye CSS'e --har (0-5) olarak geçer.
+ * İlk dokunuşa kadar kor nefes alır gibi parlar; yükleme sobasına dokunan için de susar.
  */
 export function DoorStove({ language }: { language: Language }) {
   const [fire, setFire] = useState({ level: 0, rising: false });
+  const [inviting, setInviting] = useState(
+    () => !document.documentElement.hasAttribute("data-soba-dokundu")
+  );
   const house = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const { level, rising } = fire;
@@ -159,19 +170,47 @@ export function DoorStove({ language }: { language: Language }) {
     const next = Math.min(current.current + 1, FULL_FIRE);
     current.current = next;
     setFire({ level: next, rising: true });
+    setInviting(false);
     [house.current, button.current].forEach(
       (part) => part && flare(part, 3 + next, 1 + next * 0.2)
     );
     if (reducedMotion()) return;
-    const flames = button.current?.querySelector(".alevler");
-    flames?.getAnimations().forEach((a) => a.cancel());
-    flames?.animate?.(
+    const play = (part: string, frames: Keyframe[], duration: number) => {
+      const element = button.current?.querySelector(part);
+      element?.getAnimations().forEach((a) => a.cancel());
+      element?.animate?.(frames, { duration, easing: "ease-out" });
+    };
+    play(
+      ".ocak",
+      [
+        { transform: "none" },
+        { transform: "scale(1.1, 0.88)", offset: 0.3 },
+        { transform: "scale(0.98, 1.04)", offset: 0.65 },
+        { transform: "none" },
+      ],
+      340
+    );
+    play(
+      ".dusen-odun",
+      [
+        { transform: "translate(872px, 458px) rotate(-50deg)", opacity: 1 },
+        {
+          transform: "translate(900px, 512px) rotate(6deg)",
+          opacity: 1,
+          offset: 0.75,
+        },
+        { transform: "translate(901px, 522px) scale(0.6)", opacity: 0 },
+      ],
+      320
+    );
+    play(
+      ".alevler",
       [
         { transform: "none" },
         { transform: "scale(1.1, 1.35)", offset: 0.35 },
         { transform: "none" },
       ],
-      { duration: 450, easing: "ease-out" }
+      450
     );
   };
 
@@ -191,6 +230,9 @@ export function DoorStove({ language }: { language: Language }) {
       >
         <svg viewBox="804 302 364 246">
           <path className="har-isigi har-kar" fill="#fbe3a4" d={C.HUZME} />
+          {inviting && (
+            <path className="kor-nefesi" fill="#fdf0c8" d={C.HUZME} />
+          )}
           <path
             className="har-isigi"
             fill="#fdf0c8"
@@ -236,25 +278,38 @@ export function DoorStove({ language }: { language: Language }) {
       >
         <svg viewBox="864 440 72 110" aria-hidden="true">
           <path className="har-isigi" fill="#fdf0c8" d={C.KAPI} />
-          <path className="kapi-isigi" fill="#23282c" d={C.KAPI_SOBA} />
-          <path className="har-isigi" fill="#a83a1a" d={C.KAPI_SOBA} />
-          <g className="alevler">
-            <g className="har-alevi har-dis">
-              <g transform="translate(901 528) scale(0.42) translate(-207 -143)">
-                <path className="alev" fill="#d9622b" d={C.ALEV} />
+          <g className="ocak">
+            <path className="kapi-isigi" fill="#23282c" d={C.KAPI_SOBA} />
+            <path className="har-isigi" fill="#a83a1a" d={C.KAPI_SOBA} />
+            {inviting && (
+              <path className="kor-nefesi" fill="#c4431a" d={C.KAPI_SOBA} />
+            )}
+            <g className="alevler">
+              <g className="har-alevi har-dis">
+                <g transform="translate(901 528) scale(0.42) translate(-207 -143)">
+                  <path className="alev" fill="#d9622b" d={C.ALEV} />
+                </g>
+              </g>
+              <g className="har-alevi har-orta">
+                <path
+                  className="kapi-isigi alev"
+                  fill="#d9622b"
+                  d={C.KAPI_KOR}
+                />
+              </g>
+              <g className="har-alevi har-ic">
+                <path className="alev alev-ic" fill="#f7cf73" d={C.KAPI_KOR} />
               </g>
             </g>
-            <g className="har-alevi har-orta">
-              <path className="kapi-isigi alev" fill="#d9622b" d={C.KAPI_KOR} />
-            </g>
-            <g className="har-alevi har-ic">
-              <path className="alev alev-ic" fill="#f7cf73" d={C.KAPI_KOR} />
-            </g>
+            <path className="parlama" fill="#fbe3a4" d={C.KAPI_KOR} />
           </g>
-          <path className="parlama" fill="#fbe3a4" d={C.KAPI_KOR} />
+          <g className="dusen-odun">
+            <path fill="#8a5a32" d="M-13-4l23-1.5 1 8.5-23 1.5z" />
+            <path fill="#d9b27c" d="M9-5.5l4 .8.6 7-3 1.4z" />
+          </g>
         </svg>
         <span className="ocak-agzi">
-          <span className="kor-kivilcimi" />
+          {inviting && <span className="kor-kivilcimi" />}
           {DOOR_SPARKS.map((x) => (
             <span key={x} className="kivilcim" />
           ))}

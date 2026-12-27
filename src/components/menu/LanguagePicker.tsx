@@ -1,12 +1,9 @@
-import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Check, Languages } from "lucide-react";
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
 import { CHANGE_LANGUAGE, LANGUAGES } from "../../lib/languages";
 import { Sheet } from "./Sheet";
-
-const PICKER_ID = "dil-secici";
 
 /** Sayfanın başındaki üç parçalı seçici. Parçalar sağdan sola dilde de yer değiştirmez. */
 export function LanguagePicker({
@@ -18,7 +15,6 @@ export function LanguagePicker({
 }) {
   return (
     <div
-      id={PICKER_ID}
       role="group"
       aria-label={CHANGE_LANGUAGE}
       dir="ltr"
@@ -74,24 +70,6 @@ export function LanguageButton({
   );
 }
 
-/** Arama satırındaki düğme: yalnız baştaki seçici ekrandan çıkınca görünür. */
-export function BarLanguageButton(props: {
-  language: Language;
-  onOpen: () => void;
-}) {
-  const [needed, setNeeded] = useState(false);
-  useEffect(() => {
-    const picker = document.getElementById(PICKER_ID);
-    if (!picker) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setNeeded(!entry.isIntersecting)
-    );
-    observer.observe(picker);
-    return () => observer.disconnect();
-  }, []);
-  return needed ? <LanguageButton {...props} className="shrink-0" /> : null;
-}
-
 export function LanguageSheet({
   language,
   onClose,
@@ -108,23 +86,16 @@ export function LanguageSheet({
       onClose={onClose}
     >
       <div className="sheet-ic">
-        <h2 className="pe-14 text-lg leading-snug text-moss">
-          {LANGUAGES.map(({ code }) => (
-            <span key={code} lang={code} className="block">
-              <bdi>{translations.language_change[code]}</bdi>
-            </span>
-          ))}
-        </h2>
-        <ul className="mt-4">
+        <ul>
           {LANGUAGES.map(({ code, label }) => (
-            <li key={code} className="border-t border-line">
+            <li key={code} className="border-line [&+&]:border-t">
               <button
                 type="button"
                 lang={code}
                 aria-pressed={code === language}
                 onClick={() => onChange(code)}
                 className={clsx(
-                  "flex min-h-[4rem] w-full items-center justify-between gap-4 text-start text-2xl",
+                  "flex min-h-[4rem] w-full items-center justify-between gap-4 pe-14 text-start text-2xl",
                   code === language
                     ? "font-extrabold text-fiyat"
                     : "font-medium"

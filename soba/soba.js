@@ -4,10 +4,11 @@
 (function () {
   var W = window, D = document, H = D.documentElement;
   var EN_COK = 1880, CIKIS = 420;
+  // Hiçbiri sahnede yazmaz: ilk üçü, "Sobaya odun at" ve son ad ekran okuyucu içindir.
   var S = {
-    tr: ["Soba tutuşuyor, menü iniyor", "Menü hazırlanıyor", "Soba yandı, menü hazır", "Sobaya dokun, odun at", "Menüye geç", "Sobaya odun at", "Menünün yüklenmesi"],
-    en: ["Lighting the stove, loading the menu", "Setting out the menu", "The stove is lit, the menu is ready", "Tap the stove to add a log", "Go to the menu", "Add a log to the stove", "Menu loading"],
-    ar: ["الموقد يشتعل والقائمة قيد التحميل", "جارٍ تجهيز القائمة", "اشتعل الموقد والقائمة جاهزة", "المس الموقد لتضيف حطبًا", "انتقل إلى القائمة", "أضف حطبًا إلى الموقد", "تحميل القائمة"]
+    tr: ["Soba tutuşuyor, menü iniyor", "Menü hazırlanıyor", "Soba yandı, menü hazır", "Menüye geç", "Sobaya odun at", "Menünün yüklenmesi"],
+    en: ["Lighting the stove, loading the menu", "Setting out the menu", "The stove is lit, the menu is ready", "Go to the menu", "Add a log to the stove", "Menu loading"],
+    ar: ["الموقد يشتعل والقائمة قيد التحميل", "جارٍ تجهيز القائمة", "اشتعل الموقد والقائمة جاهزة", "انتقل إلى القائمة", "أضف حطبًا إلى الموقد", "تحميل القائمة"]
   };
   var $ = function (id) { return D.getElementById(id); };
   var al = function (k) { try { return W.sessionStorage.getItem(k); } catch (e) { return null; } };
@@ -25,7 +26,7 @@
   var goster = H.hasAttribute("data-kalandar") && (zorla || !(al("soba") || sade || /[?&]urun=/.test(adres)));
   if (goster) { H.lang = dil; H.dir = dil === "ar" ? "rtl" : "ltr"; }
   var kutu = $("soba"), bas = performance.now();
-  var toplam = +kutu.getAttribute("data-adim"), olan = 0, gorunen = 0, hazir = false, bitti = !goster, saat = 0;
+  var toplam = +kutu.getAttribute("data-adim"), olan = 0, gorunen = 0, hazir = false, bitti = !goster, saat = 0, istek = false;
 
   var bos = function () { var k = $("root"); return !k || !k.childElementCount; };
 
@@ -72,7 +73,7 @@
     if (sade || !kutu.animate) return sil();
     var sahne = $("s-sahne"), ev = D.querySelector("[data-soba-evi]"), o = { duration: CIKIS, easing: "ease-in-out", fill: "forwards" };
     var sol = function (e, ms) { if (e) e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: "forwards" }); };
-    sol($("s-yazi"), 120); sol(kutu.querySelector(".s-yer"), 200); sol($("s-gok"), 300);
+    sol($("s-gec"), 120); sol(kutu.querySelector(".s-yer"), 200); sol($("s-gok"), 300);
     var e = ev && ev.getBoundingClientRect();
     if (!e || !e.width || e.bottom < 0) return sol(sahne, 250);
     // Kesitteki ev küçülür, bacası köydeki evin bacasına oturur.
@@ -93,7 +94,8 @@
     doldur(gorunen);
     kutu.style.setProperty("--isi", gorunen.toFixed(2));
     yak();
-    if ((hazir && olan >= toplam && gorunen >= 0.999 && gecen >= EN_AZ) || (gecen >= EN_COK && !bos())) bitir();
+    if (gecen >= 1500) kutu.classList.add("s-uzun");
+    if ((hazir && olan >= toplam && gorunen >= 0.999 && gecen >= EN_AZ) || ((istek || gecen >= EN_COK) && !bos())) bitir();
     // Uygulama daha inmediyse arkada gösterilecek bir şey yok; soba yanmayı sürdürür.
     else if (gecen >= EN_COK) kutu.style.animation = "none";
   };
@@ -102,13 +104,15 @@
     var yazi = S[dil][olan >= toplam ? 2 : olan >= toplam - 3 ? 1 : 0], cubuk = $("s-ilerleme");
     cubuk.setAttribute("aria-valuenow", String(olan));
     cubuk.setAttribute("aria-valuetext", yazi);
-    if ($("s-durum").textContent !== yazi) $("s-durum").textContent = yazi;
   };
   var adim = function () { olan = Math.min(toplam, olan + 1); durum(); };
 
   var sira = 0, kivSira = 0;
   var odunAt = function () {
     if (bitti) return;
+    // Dokunan artık biliyor: davet burada da menüdeki sobada da susar.
+    kutu.classList.remove("s-davet");
+    H.setAttribute("data-soba-dokundu", "");
     harla(Math.min(seviye + 1, 5), ".3s");
     if (sade || !kutu.animate) return;
     var odun = kutu.querySelectorAll(".s-odun")[sira % 3], kiv = kutu.querySelectorAll(".s-kivilcim"), i;
@@ -117,6 +121,7 @@
       { transform: "translate(-6px,-14px) rotate(8deg)", opacity: 1, offset: 0.75 },
       { transform: "translate(0,2px) scale(.8)", opacity: 0 }
     ], { duration: 300, easing: "ease-out" });
+    kutu.querySelector(".s-soba").animate([{ transform: "none" }, { transform: "scale(1.02,.975)", offset: 0.3 }, { transform: "scale(.995,1.008)", offset: 0.65 }, { transform: "none" }], { duration: 340, easing: "ease-out" });
     $("s-parla").animate([{ transform: "none" }, { transform: "scale(1.04,1.5)", offset: 0.35 }, { transform: "none" }], { duration: 420, delay: 60 });
     for (i = 0; i < 3 + seviye; i++) {
       var guc = 0.7 + seviye * 0.12, x = (Math.random() - 0.5) * 150 * guc, y = (-50 - Math.random() * 90) * guc;
@@ -175,12 +180,17 @@
     return;
   }
   H.setAttribute("data-soba", "");
-  $("s-hareket").textContent = S[dil][3];
-  $("s-gec").textContent = S[dil][4];
-  $("s-at").setAttribute("aria-label", S[dil][5]);
-  $("s-ilerleme").setAttribute("aria-label", S[dil][6]);
+  $("s-gec").textContent = S[dil][3];
+  $("s-at").setAttribute("aria-label", S[dil][4]);
+  $("s-ilerleme").setAttribute("aria-label", S[dil][5]);
+  kutu.classList.add("s-davet");
   durum();
-  $("s-gec").addEventListener("click", bitir);
+  // Uygulama daha inmediyse boş ekrana geçilmez; iner inmez açılır.
+  $("s-gec").addEventListener("click", function () {
+    if (!bos()) return bitir();
+    istek = true;
+    this.setAttribute("aria-disabled", "true");
+  });
   $("s-at").addEventListener("pointerdown", odunAt);
   // Klavye ve ekran okuyucu: işaretçisiz tıklama.
   $("s-at").addEventListener("click", function (e) { if (e.detail === 0) odunAt(); });

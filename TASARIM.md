@@ -116,19 +116,26 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Odun yalnız gerçekleşen adım kadar yanar: inen parçalar, çizilen menü, yazı tipleri, sahne görseli. Görünen kor gerçeğin önüne geçmez.
 - En az 1,2 sn, en çok yaklaşık 2,5 sn sürer. Oturumda bir kez çıkar; `?soba=1` her zaman gösterir. Hareketi azalt açıkken çıkmaz.
 - Paket gecikir ya da çökerse yalın menü (ad ve fiyat, üç dil) görünür.
+- Sahne yazıyla değil hareketle anlatır. Yükleme ekranında ve sahnede ipucu, açıklama, balon yazılmaz;
+  görünen tek metin mani, dil seçici ve gerektiğinde "Menüye geç" ya da hata yazısıdır.
+- "Menüye geç" yükleme 1,5 sn'yi aşınca görünür; klavye ve ekran okuyucu baştan ulaşır.
+- Davet 12 sn'lik tek sıradır: büyük sobanın koru iki kez nefes alır ve birer kıvılcım atar, sonra karanlık
+  evlerin camı sırayla kıpırdar. İkisi aynı anda oynamaz. İlk dokunuştan sonra sobanın daveti durur.
+  Hareketi azalt açıksa kor sabit parlak durur.
+- Basınca soba esner, odun içeri düşer, alev ve duman artar.
 - Köyde iki karanlık ev dokununca yanar; kapıdaki sobaya odun atılır. Kategori evleri yalnız kategoriye götürür.
 - Kapıdaki soba da yükleme sobası da odun attıkça harlanır: seviye 0-5, odun atılmazsa 4 sn'de bir iner.
   Alev, ışık, kıvılcım ve duman seviyeyi izler. Duman en çok 8 sabit parçadır. İlerleme çubuğu bundan etkilenmez.
-- Duman yazının arkasından geçer. Yazıyla çakıştığı dar ekranda ve Arapça telefonda koyulaşır, yazı 4,5:1 altına inmez.
+- Duman yazının arkasından geçer. Yazıyla çakıştığı dar ekranda ve Arapça telefonda koyulaşır, duman yazıyı 4,5:1 altına
+  düşürmemeli; geçen kıvılcım bir an düşürebilir.
 - Kategori geçişinde kor çubuğu 380 ms sürer, dokunmayı almaz.
 
 ## Dil ve yön
 
 - Sayfanın başında tek seçici: Türkçe, English, العربية. Sıra her dilde aynı.
   Seçili dil krem dolgu ve kalın yazıyla ayrılır. Bayrak yok.
-- Seçici ekrandan çıkınca aramanın yanına küçük düğme gelir (TR, EN, ع).
-  İkisi birlikte durmaz. Aynı düğme ürün ayrıntısında da var.
-- "Dili değiştir" üç dilde, dil penceresinin başında ve etiketlerde yazar.
+- Aramanın yanında ikinci dil düğmesi yoktur. Küçük düğme yalnız ürün ayrıntısındadır (TR, EN, ع).
+- "Dili değiştir" görünmez; üç dilde yalnız ekran okuyucu etiketidir.
 - Dil değişince ekranın başındaki ürün, arama ve açık ayrıntı yerinde kalır.
 - Arapçada düzen sağdan başlar. Logo, fotoğraf ve sahne çizimi aynalanmaz;
   geniş ekranda ev yazının karşısına, sola geçer.

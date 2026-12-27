@@ -82,7 +82,6 @@ export default function TorbaOyunu({
   }, [empty]);
 
   if (empty) return null;
-  const [before, after] = text.result[language].split("{product}");
   const note = product && torbaNotu(product.id, language);
   const name = product ? localName(product, language) : "";
   // Dondurmanın adı "Muz" olabilir; kategorisi yanında yazar.
@@ -92,17 +91,12 @@ export default function TorbaOyunu({
   const categoryName = category ? localName(category, language) : "";
   return (
     <section ref={ref} aria-labelledby="kalandar-torbasi" className="torba">
-      <div className="torba-anlati">
-        <h2
-          id="kalandar-torbasi"
-          className="text-2xl font-extrabold leading-tight"
-        >
-          {text.title[language]}
-        </h2>
-        <p className="mt-2 text-base leading-snug text-moss">
-          {text.about[language]}
-        </p>
-      </div>
+      <h2
+        id="kalandar-torbasi"
+        className="text-2xl font-extrabold leading-tight"
+      >
+        {text.title[language]}
+      </h2>
 
       <button
         ref={buttonRef}
@@ -155,10 +149,8 @@ export default function TorbaOyunu({
             />
             <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
               <span className="min-w-0">
-                <span className="block text-lg font-medium leading-snug [overflow-wrap:anywhere]">
-                  {before}
-                  <bdi className="font-extrabold">{name}</bdi>
-                  {after}
+                <span className="block text-lg font-extrabold leading-snug [overflow-wrap:anywhere]">
+                  {name}
                 </span>
                 <span className="mt-1 block text-base leading-snug text-moss">
                   {text.suggestion[language]}

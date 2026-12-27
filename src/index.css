@@ -387,6 +387,10 @@
     .koy-evi {
       left: calc(50% + (var(--genis-x) - 800) * var(--k));
     }
+    /* Mani sağdayken evler onun altından çekilir. */
+    [dir="rtl"] .koy-evi {
+      left: calc(50% + (var(--genis-x) - 840) * var(--k));
+    }
   }
   .koy-evi svg {
     position: absolute;
@@ -453,8 +457,14 @@
     background: #f7cf73;
     clip-path: polygon(50% 0, 100% 55%, 50% 100%, 0 55%);
   }
-  .parlama {
+  .parlama,
+  .dusen-odun,
+  .kor-nefesi,
+  .cam-daveti {
     opacity: 0;
+  }
+  .ocak {
+    transform-origin: 901px 547px;
   }
   .ev-isigi,
   .uyanan {
@@ -639,7 +649,16 @@
       animation: gur-duman 3.2s calc(var(--yer) * -0.4s) linear infinite;
     }
     .kor-kivilcimi {
-      animation: kor-kivilcimi 5s 3s linear infinite;
+      animation: kor-kivilcimi 12s 2.5s linear infinite;
+    }
+    .kor-nefesi {
+      animation: kor-nefesi 12s 2.5s ease-in-out infinite;
+    }
+    .cam-daveti {
+      animation: cam-daveti 12s 9.1s ease-in-out infinite;
+    }
+    .cam-daveti-2 {
+      animation-delay: 11.7s;
     }
     .duman {
       animation: duman 3.2s linear infinite;
@@ -702,6 +721,12 @@
     .kar-tanesi {
       display: none;
     }
+    .kor-nefesi {
+      opacity: 0.7;
+    }
+    .cam-daveti {
+      opacity: 0.35;
+    }
     .duman:not(.duman-2) {
       opacity: 0.6;
     }
@@ -761,19 +786,58 @@
       opacity: 0;
     }
   }
-  /* Boşta ara sıra tek kıvılcım: sobaya dokunulabileceğini o anlatır. */
+  /* Davet 12 saniyelik tek sıradır: önce büyük soba iki kez nefes alır ve birer
+     kıvılcım atar, sonra karanlık evlerin camı sırayla kıpırdar. İkisi çakışmaz. */
+  @keyframes kor-nefesi {
+    0%,
+    25%,
+    50%,
+    100% {
+      opacity: 0;
+    }
+    12%,
+    37% {
+      opacity: 0.85;
+    }
+  }
   @keyframes kor-kivilcimi {
-    0% {
+    0%,
+    11%,
+    18%,
+    36% {
+      transform: none;
+      opacity: 0;
+    }
+    12%,
+    37% {
       transform: none;
       opacity: 1;
     }
-    9% {
-      transform: translate(-9px, -20px);
+    16%,
+    41% {
+      transform: translate(-10px, -24px);
       opacity: 1;
     }
-    14%,
+    17.9%,
+    43%,
     100% {
-      transform: translate(-13px, -16px) scale(0.4);
+      transform: translate(-14px, -18px) scale(0.4);
+      opacity: 0;
+    }
+  }
+  @keyframes cam-daveti {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    4%,
+    11% {
+      opacity: 0.55;
+    }
+    7% {
+      opacity: 0.2;
+    }
+    16% {
       opacity: 0;
     }
   }

@@ -55,16 +55,6 @@
     "ar": "الأقسام"
   },
   "kalandar": {
-    "hero": {
-      "tr": "Kalandar gecesi: Doğu Karadeniz'in eski takvime göre yılbaşısı",
-      "en": "“We have come to your door, we have greeted your home.” A verse from Kalandar night",
-      "ar": "«ها قد جئنا إلى بابكم، وسلّمنا على بيتكم.» من أبيات ليلة كالاندار"
-    },
-    "about": {
-      "tr": "Kalandar, Doğu Karadeniz'in eski takvime göre yılbaşısıdır; 13 Ocak'ı 14 Ocak'a bağlayan gece kutlanır. Çaykara'da oyuncular kılık değiştirip kapı kapı gezer, horon oynar. Gece ilerleyince ateş yakar, topladıkları yiyecekleri birlikte yerler.",
-      "en": "Kalandar is New Year by the old calendar in Türkiye's Eastern Black Sea region, celebrated on the night of 13 January. In Çaykara, players in costume go from door to door and dance the horon. Later that night they light a fire and share the food they were given.",
-      "ar": "كالاندار هو رأس السنة بالتقويم القديم في شرق البحر الأسود بتركيا، ويُحتفل به ليلة ١٣ إلى ١٤ يناير. في تشايكارا يتنكّر اللاعبون ويطوفون على البيوت ويرقصون الهورون. وفي آخر الليل يوقدون نارًا ويتقاسمون ما جمعوه من طعام."
-    },
     "mani_note": {
       "tr": "Kapı önünde söylenen Kalandar manisi",
       "en": "The verse sung at the door: “We have come to your door, we have greeted your home. If you do not take my greeting, I will not come to your door again.”",
@@ -953,11 +943,6 @@
       "en": "The Kalandar bag",
       "ar": "كيس كالاندار"
     },
-    "about": {
-      "tr": "Kalandar gecesi gençler ipe bağlı torbayı bacadan sarkıtır, ev sahibi içine fındık, elma, mısır koyar.",
-      "en": "On Kalandar night, young people lower a bag on a rope down the chimney, and the household fills it with hazelnuts, apples and corn.",
-      "ar": "في ليلة كالاندار يُدلي الشباب كيسًا مربوطًا بحبل من المدخنة، فيضع فيه أهل البيت البندق والتفاح والذرة."
-    },
     "pull": {
       "tr": "İpi çek",
       "en": "Pull the rope",
@@ -967,11 +952,6 @@
       "tr": "Bir daha çek",
       "en": "Pull again",
       "ar": "اسحب مرة أخرى"
-    },
-    "result": {
-      "tr": "Torbandan {product} çıktı",
-      "en": "The bag picked {product}",
-      "ar": "اختار لك الكيس {product}"
     },
     "suggestion": {
       "tr": "Menüden bir öneri",
@@ -989,11 +969,6 @@
       "tr": "Sobaya odun at",
       "en": "Add a log to the stove",
       "ar": "أضف حطبًا إلى الموقد"
-    },
-    "hint": {
-      "tr": "Karanlık evlere dokun, sobaları yansın",
-      "en": "Tap the dark houses to light their stoves",
-      "ar": "المس البيوت المظلمة لتشعل مواقدها"
     },
     "all_lit": {
       "tr": "Köyün bütün sobaları yandı",
