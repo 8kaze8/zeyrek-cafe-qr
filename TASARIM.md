@@ -134,3 +134,13 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Ürün ayrıntısından listeye eklenir. Ekranda büyük harfle Türkçe ad ve adet,
   altında misafirin dilindeki ad yazar. Tutar ve sipariş düğmesi yoktur.
 - Liste yalnız telefonda durur. Boşken alttaki düğme görünmez.
+
+## Kalandar torbası
+
+- Son kategoriden sonra gelir, yalnız Kalandar açıkken. İpi çekene menüden bir
+  ürün önerir; ikram ya da indirim değildir, öyle anlaşılacak söz yazılmaz.
+- Havuz: aktif ve fiyatı 0'dan büyük ürünler, nargile hariç. Aynı ürün art arda
+  çıkmaz. Ad ve fiyat menüden okunur.
+- Belirli ürünleri öne almak için `src/lib/torba.ts` içindeki
+  `ONE_CIKAN_URUNLER`. Boşken öneri rastgeledir.
+- Kodu menünün sonuna yaklaşılınca iner. Hareket ekran dışında durur.

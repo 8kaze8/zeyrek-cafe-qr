@@ -26,6 +26,7 @@ import { CategoryTabs } from "../components/menu/CategoryTabs";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
 import { KalandarFire } from "../components/menu/KalandarFire";
+import { KalandarTorbasi } from "../components/menu/KalandarTorbasi";
 import { MenuHeader } from "../components/menu/MenuHeader";
 import { MenuSections } from "../components/menu/MenuSections";
 import { ProductRow } from "../components/menu/ProductRow";
@@ -614,6 +615,13 @@ export function MenuPage() {
               quiet={ikram !== null}
               onOpen={openProduct}
             />
+            {kalandar && sections.length > 0 && (
+              <KalandarTorbasi
+                sections={sections}
+                language={language}
+                onOpen={openProduct}
+              />
+            )}
           </div>
         </main>
       </div>

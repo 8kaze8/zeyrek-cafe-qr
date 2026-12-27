@@ -947,6 +947,38 @@
     "en": "Next product",
     "ar": "المنتج التالي"
   },
+  "kalandar_bag": {
+    "title": {
+      "tr": "Kalandar torbası",
+      "en": "The Kalandar bag",
+      "ar": "كيس كالاندار"
+    },
+    "about": {
+      "tr": "Kalandar gecesi gençler ipe bağlı torbayı bacadan sarkıtır, ev sahibi içine fındık, elma, mısır koyar.",
+      "en": "On Kalandar night, young people lower a bag on a rope down the chimney, and the household fills it with hazelnuts, apples and corn.",
+      "ar": "في ليلة كالاندار يُدلي الشباب كيسًا مربوطًا بحبل من المدخنة، فيضع فيه أهل البيت البندق والتفاح والذرة."
+    },
+    "pull": {
+      "tr": "İpi çek",
+      "en": "Pull the rope",
+      "ar": "اسحب الحبل"
+    },
+    "again": {
+      "tr": "Bir daha çek",
+      "en": "Pull again",
+      "ar": "اسحب مرة أخرى"
+    },
+    "result": {
+      "tr": "Torbandan {product} çıktı",
+      "en": "The bag picked {product}",
+      "ar": "اختار لك الكيس {product}"
+    },
+    "suggestion": {
+      "tr": "Menüden bir öneri",
+      "en": "A suggestion from the menu",
+      "ar": "اقتراح من القائمة"
+    }
+  },
   "stove": {
     "light": {
       "tr": "Karşı evin sobasını yak",
