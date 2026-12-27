@@ -63,7 +63,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
       ref={ref}
       className="relative overflow-hidden bg-[#1c435c] text-cream"
     >
-      <div className="sahne absolute inset-x-0 bottom-0 h-[380px] rtl:-scale-x-100 lg:h-[calc(340px+10vw)]">
+      <div className="sahne absolute inset-x-0 bottom-0 h-[380px] lg:h-[calc(340px+10vw)]">
         <img
           src={valley}
           data-soba-sahne=""
@@ -77,7 +77,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           className="absolute inset-0 h-full w-full"
         >
           {VILLAGE.map(([x, y], i) => (
-            <g key={x} className={x < 700 ? "lg:hidden" : undefined}>
+            <g key={x} className={x < 700 ? "lg:hidden" : "lg:rtl:hidden"}>
               <path
                 fill="#7f9cac"
                 d={`M${x - 9} ${y - 2}l12-10 15 9-3 2-10-2z`}
@@ -96,7 +96,11 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           {AWAKE.map(([x, y], i) => (
             <path
               key={x}
-              className={clsx("uyanan", x < 700 && "lg:hidden")}
+              className={clsx(
+                "uyanan",
+                x < 700 && "lg:hidden",
+                x > 1000 && "lg:rtl:hidden"
+              )}
               style={{
                 opacity: awake ? 1 : 0,
                 transitionDelay: awake ? `${0.15 + i * 0.07}s` : "0s",
@@ -108,8 +112,8 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
               }
             />
           ))}
-          {/* Tek ışık açılan kapıdır. Geniş ekranda yazı solda, sahne sağda. */}
-          <g className="lg:translate-x-[370px]">
+          {/* Tek ışık açılan kapıdır. Geniş ekranda yazı başta, sahne sonda. */}
+          <g className="oyuncular">
             <path className="kapi-isigi" fill="#f3cf86" d={C.HUZME} />
             <path fill="#120d0a" d={C.DUVAR} />
             <path fill="#8a6a48" d={C.KIRIS} />
@@ -141,7 +145,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
-          <g className="lg:translate-x-[370px]">
+          <g className="oyuncular">
             <g className="gezgin">
               <path fill="#2c4a5c" d={C.GOLGE} />
               <g transform="translate(-68 313) scale(1.72)">
@@ -175,7 +179,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
         ))}
       </div>
       <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[190px] min-[360px]:pb-[165px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
-        <div className="pointer-events-auto flex flex-wrap items-start justify-between gap-x-5 gap-y-2">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {logo}
           {languages}
         </div>

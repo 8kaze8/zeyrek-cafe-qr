@@ -111,3 +111,14 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Paket gecikir ya da çökerse yalın menü (ad ve fiyat, üç dil) görünür.
 - Köyde iki karanlık ev dokununca yanar; kapıdaki sobaya odun atılır. Kategori evleri yalnız kategoriye götürür.
 - Kategori geçişinde kor çubuğu 380 ms sürer, dokunmayı almaz.
+
+## Dil ve yön
+
+- Sayfanın başında tek seçici: Türkçe, English, العربية. Sıra her dilde aynı.
+  Seçili dil krem dolgu ve kalın yazıyla ayrılır. Bayrak yok.
+- Seçici ekrandan çıkınca aramanın yanına küçük düğme gelir (TR, EN, ع).
+  İkisi birlikte durmaz. Aynı düğme ürün ayrıntısında da var.
+- "Dili değiştir" üç dilde, dil penceresinin başında ve etiketlerde yazar.
+- Dil değişince ekranın başındaki ürün, arama ve açık ayrıntı yerinde kalır.
+- Arapçada düzen sağdan başlar. Logo, fotoğraf ve sahne çizimi aynalanmaz;
+  geniş ekranda ev yazının karşısına, sola geçer.

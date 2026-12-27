@@ -29,11 +29,18 @@
 
   var bos = function () { var k = $("root"); return !k || !k.childElementCount; };
 
+  // Odun okunan yönde yanar.
+  var doldur = function (oran) {
+    var d = $("s-dolu");
+    d.setAttribute("width", String(oran * 200));
+    if (dil === "ar") d.setAttribute("x", String(280 - oran * 200));
+  };
+
   var bitir = function () {
     if (bitti) return;
     bitti = true;
     clearInterval(saat);
-    if (hazir) $("s-dolu").setAttribute("width", "200");
+    if (hazir) doldur(1);
     var odak = kutu.contains(D.activeElement), kok = $("root");
     try { W.sessionStorage.setItem("soba", "1"); } catch (e) { /* depolama kapalı */ }
     H.setAttribute("data-soba-gecti", "");
@@ -50,13 +57,13 @@
     var e = ev && ev.getBoundingClientRect();
     if (!e || !e.width || e.bottom < 0) return sol(sahne, 250);
     // Kesitteki ev küçülür, bacası köydeki evin bacasına oturur.
-    var a = sahne.getBoundingClientRect(), ters = H.dir === "rtl" ? -1 : 1;
-    var k = e.width / (a.width * 0.96), bx = a.left + a.width * (ters > 0 ? 0.606 : 0.394), by = a.top + a.height * 0.118;
+    var a = sahne.getBoundingClientRect();
+    var k = e.width / (a.width * 0.96), bx = a.left + a.width * 0.606, by = a.top + a.height * 0.118;
     sahne.style.transformOrigin = "60.6% 11.8%";
     sahne.animate([
-      { transform: "scaleX(" + ters + ")", opacity: 1 },
+      { transform: "none", opacity: 1 },
       { opacity: 1, offset: 0.55 },
-      { transform: "translate(" + (e.left + e.width * (ters > 0 ? 0.61 : 0.39) - bx) + "px," + (e.top - by) + "px) scale(" + k * ters + "," + k + ")", opacity: 0 }
+      { transform: "translate(" + (e.left + e.width * 0.61 - bx) + "px," + (e.top - by) + "px) scale(" + k + ")", opacity: 0 }
     ], o);
   };
 
@@ -64,7 +71,7 @@
     var gecen = performance.now() - bas, gercek = olan / toplam;
     // Görünen çubuk gerçeğin gerisinden gelir, önüne geçmez.
     gorunen = Math.min(gercek, sade ? 1 : gorunen + 45 / DOLUS, sade ? 1 : gecen / DOLUS);
-    $("s-dolu").setAttribute("width", String(gorunen * 200));
+    doldur(gorunen);
     kutu.style.setProperty("--isi", gorunen.toFixed(2));
     kutu.classList.toggle("s-tuter", gorunen > 0.12);
     kutu.querySelectorAll(".s-alev").forEach(function (f, i) { f.classList.toggle("yan", gorunen > 0.08 + i * 0.19); });

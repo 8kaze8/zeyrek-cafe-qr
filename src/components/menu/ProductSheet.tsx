@@ -5,6 +5,7 @@ import { formatPrice } from "../../lib/format";
 import { localName } from "../../lib/menu";
 import { nudge } from "../../lib/motion";
 import { ProductImage } from "./ProductImage";
+import { LanguageButton } from "./LanguagePicker";
 import { Sheet } from "./Sheet";
 
 interface ProductSheetProps {
@@ -14,6 +15,7 @@ interface ProductSheetProps {
   siblings: Product[];
   onShow: (product: Product) => void;
   onClose: () => void;
+  onLanguage: () => void;
 }
 
 export function ProductSheet({
@@ -23,6 +25,7 @@ export function ProductSheet({
   siblings,
   onShow,
   onClose,
+  onLanguage,
 }: ProductSheetProps) {
   const name = localName(product, language);
   const description = product[`description_${language}`];
@@ -77,7 +80,13 @@ export function ProductSheet({
           />
         )}
         <div className="sheet-ic">
-          <p className={product.image_url ? "text-moss" : "pe-14 text-moss"}>
+          <p
+            className={
+              product.image_url
+                ? "text-moss"
+                : "min-h-[2.75rem] pe-32 text-moss"
+            }
+          >
             {categoryName}
           </p>
           <div className="mt-1 flex items-baseline justify-between gap-4">
@@ -85,7 +94,7 @@ export function ProductSheet({
               className={
                 product.image_url
                   ? "min-w-0 text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]"
-                  : "min-w-0 pt-6 text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]"
+                  : "min-w-0 text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]"
               }
             >
               {name}
@@ -140,6 +149,11 @@ export function ProductSheet({
           {name}, {formatPrice(product.price, language)}
         </p>
       </div>
+      <LanguageButton
+        language={language}
+        onOpen={onLanguage}
+        className="absolute end-[4.25rem] top-4"
+      />
     </Sheet>
   );
 }

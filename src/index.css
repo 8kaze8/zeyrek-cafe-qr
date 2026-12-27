@@ -185,6 +185,7 @@
   }
   .price {
     white-space: nowrap;
+    unicode-bidi: isolate;
   }
 
   /* Trabzon keşanı: kırmızı zeminde siyah ve krem çözgü şeritleri. */
@@ -258,6 +259,13 @@
       --k: max(calc((340px + 10vw) / 600), calc(100vw / 1600));
       --kay: 370;
     }
+    /* Çizim aynalanmaz; yazı sağa geçince oyuncular ve ev sola kayar. */
+    [dir="rtl"] .sahne {
+      --kay: -440;
+    }
+  }
+  .oyuncular {
+    transform: translateX(calc(var(--kay) * 1px));
   }
   .koy-evi,
   .kapi-sobasi,

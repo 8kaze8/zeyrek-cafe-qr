@@ -16,7 +16,10 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
-import { LanguageButton } from "../components/menu/LanguageButton";
+import {
+  BarLanguageButton,
+  LanguageSheet,
+} from "../components/menu/LanguagePicker";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
@@ -129,9 +132,17 @@ export function MenuPage() {
       /* depolama kapalı */
     }
   }, [activeId]);
-  // Dil değişince satır boyları değişir; okunan kategori yerinde kalsın.
+  // Dil değişince satır boyları değişir; ekranın başındaki ürün yerinde kalsın.
   const changeLanguage = (next: Language) => {
-    const anchor = activeId && document.getElementById(headingId(activeId));
+    const bar = barRef.current?.getBoundingClientRect().bottom ?? 0;
+    const heading = activeId && document.getElementById(headingId(activeId));
+    const list = heading ? heading.closest("section") : menuRef.current;
+    const anchor =
+      window.scrollY > 0 && (heading || searching)
+        ? [...(list?.querySelectorAll("h2, li") ?? [])].find(
+            (row) => row.getBoundingClientRect().bottom > bar + 8
+          )
+        : null;
     const before = anchor ? anchor.getBoundingClientRect().top : 0;
     flushSync(() => setLanguage(next));
     if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
@@ -413,12 +424,9 @@ export function MenuPage() {
                 </button>
               )}
             </div>
-            <LanguageButton
+            <BarLanguageButton
               language={language}
-              open={panel === "dil"}
               onOpen={() => openPanel("dil")}
-              onClose={() => goBack()}
-              onChange={(next) => goBack(() => changeLanguage(next))}
             />
           </div>
           <div
@@ -633,6 +641,16 @@ export function MenuPage() {
           categoryName={localName(openSection.category, language)}
           language={language}
           onClose={closeProduct}
+          onLanguage={() => openPanel("dil")}
+        />
+      )}
+
+      {/* Ürün ayrıntısının da üstünde açılır. */}
+      {panel === "dil" && (
+        <LanguageSheet
+          language={language}
+          onClose={() => goBack()}
+          onChange={(next) => goBack(() => changeLanguage(next))}
         />
       )}
     </div>

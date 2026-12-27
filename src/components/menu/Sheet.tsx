@@ -25,8 +25,9 @@ export function Sheet({ label, closeLabel, onClose, children }: SheetProps) {
     dialog.scrollTop = 0;
     root.style.overflow = "hidden";
     return () => {
-      root.style.overflow = "";
       dialog.close();
+      // Ürün ayrıntısının üstünde açılan pencere kapanınca sayfa kilitli kalır.
+      if (!document.querySelector("dialog[open]")) root.style.overflow = "";
     };
   }, []);
 
