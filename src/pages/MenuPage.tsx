@@ -20,6 +20,7 @@ import { HouseWindows } from "../components/menu/HouseWindows";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
 import { KalandarFire } from "../components/menu/KalandarFire";
+import { KalandarTorbasi } from "../components/menu/KalandarTorbasi";
 import { MenuHeader } from "../components/menu/MenuHeader";
 import { ProductCard } from "../components/menu/ProductCard";
 import { ProductRow } from "../components/menu/ProductRow";
@@ -608,6 +609,14 @@ export function MenuPage() {
                 </section>
               );
             })}
+
+          {kalandar && !searching && sections.length > 0 && (
+            <KalandarTorbasi
+              sections={sections}
+              language={language}
+              onOpen={openProduct}
+            />
+          )}
         </main>
       </div>
 
