@@ -71,9 +71,8 @@ export function ProductSheet({
             key={product.id}
             url={product.image_url}
             alt={name}
-            widths={[480, 800, 1100]}
             sizes="(min-width: 640px) 512px, 100vw"
-            eager
+            detail
             className="aspect-square sm:aspect-[4/3]"
           />
         )}

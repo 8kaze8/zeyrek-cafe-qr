@@ -46,15 +46,38 @@ function kalandarFirstPaint(): Plugin {
   };
 }
 
+/** Açılış sahnesi en büyük ilk çizimdir; uygulama beklenmeden iner. */
+function valleyPreload(): Plugin {
+  return {
+    name: "valley-preload",
+    transformIndexHtml: {
+      order: "pre",
+      handler: () =>
+        KALANDAR_ACIK
+          ? [
+              {
+                tag: "link",
+                injectTo: "head",
+                attrs: {
+                  rel: "preload",
+                  as: "image",
+                  href: "/src/assets/kalandar-vadi.svg",
+                },
+              },
+            ]
+          : [],
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), kalandarFirstPaint()],
+  plugins: [react(), valleyPreload(), kalandarFirstPaint()],
   optimizeDeps: {
     exclude: ["lucide-react", "@jsquash/webp"],
   },
   build: {
-    // Ana chunk büyüklüğü çoğunlukla Firebase SDK'sinden gelir (menü gerçekten
-    // ihtiyaç duyar). Bu bilinen taban için uyarı eşiğini yükseltiyoruz.
-    chunkSizeWarningLimit: 800,
+    // Firebase SDK'si yalnız panelde iner. Menü paketi bu sınırı aşarsa uyarır.
+    chunkSizeWarningLimit: 400,
   },
 });

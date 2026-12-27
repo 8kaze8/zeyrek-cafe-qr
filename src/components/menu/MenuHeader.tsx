@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
-import logo from "../../assets/logo/zeyrek-cafe-logo-kirpik.png";
+import logo from "../../assets/logo/zeyrek-cafe-logo-kirpik.webp";
 import valley from "../../assets/uzungol-vadi.svg";
 import { LANGUAGES } from "../../lib/languages";
 import { KalandarHero } from "./KalandarHero";

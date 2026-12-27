@@ -12,6 +12,8 @@ interface ProductRowProps {
   photo: "large" | "small" | "none";
   /** Arama sonuçlarında ürünün bulunduğu kategori. */
   categoryName?: string;
+  /** İlk ekrandaki satır; fotoğrafı beklemeden iner. */
+  priority?: "high" | "eager";
   onOpen: (product: Product) => void;
 }
 
@@ -21,6 +23,7 @@ export const ProductRow = memo(function ProductRow({
   language,
   photo,
   categoryName,
+  priority,
   onOpen,
 }: ProductRowProps) {
   const description = product[`description_${language}`];
@@ -39,8 +42,8 @@ export const ProductRow = memo(function ProductRow({
           <ProductImage
             url={product.image_url}
             alt=""
-            widths={large ? [88, 176, 264] : [56, 112, 168]}
             sizes={large ? "88px" : "56px"}
+            priority={priority}
             className={clsx(
               "aspect-square shrink-0 rounded-md",
               large ? "w-[88px]" : "w-14"

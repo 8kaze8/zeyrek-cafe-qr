@@ -1,31 +1,32 @@
 import type { Category, Product } from "../types/menu";
-import { fetchCategories, fetchProducts } from "./firebase-admin";
+import { DATABASE_URL } from "./databaseUrl";
 
 /**
- * vite.config.ts menü verisini sayfanın başında, uygulama daha inerken ister.
- * Yanıt bir kez kullanılır; yoksa ya da hata verdiyse Firebase SDK'si devralır.
+ * Menü verisini okur. vite.config.ts ilk isteği sayfanın başında, uygulama daha
+ * inerken yapar; yanıt bir kez kullanılır, yoksa ya da hata verdiyse yeniden
+ * istenir. Müşteri yalnızca okur, bu yüzden Firebase SDK'si menüye inmez.
  */
+type Name = "categories" | "products";
 type Rows = Record<string, object> | null;
-type Early = Record<"categories" | "products", Promise<Rows>>;
 
-function take<T extends { order: number }>(
-  name: keyof Early,
-  fallback: () => Promise<T[]>
-): Promise<T[]> {
-  const early = (window as { __menu?: Partial<Early> }).__menu;
-  const request = early?.[name];
-  if (!early || !request) return fallback();
-  delete early[name];
-  return request.then(
-    (rows) =>
-      Object.entries(rows ?? {})
-        .map(([id, row]) => ({ id, ...row }) as unknown as T)
-        .sort((a, b) => a.order - b.order),
-    fallback
-  );
+async function request(name: Name): Promise<Rows> {
+  const response = await fetch(`${DATABASE_URL}/${name}.json`);
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response.json();
 }
 
-export const loadCategories = () =>
-  take<Category>("categories", fetchCategories);
-export const loadProducts = () =>
-  take<Product>("products", () => fetchProducts());
+async function load<T extends { order: number }>(name: Name): Promise<T[]> {
+  const early = (window as { __menu?: Partial<Record<Name, Promise<Rows>>> })
+    .__menu;
+  const first = early?.[name];
+  if (early) delete early[name];
+  const rows = first
+    ? await first.catch(() => request(name))
+    : await request(name);
+  return Object.entries(rows ?? {})
+    .map(([id, row]) => ({ id, ...row }) as unknown as T)
+    .sort((a, b) => a.order - b.order);
+}
+
+export const loadCategories = () => load<Category>("categories");
+export const loadProducts = () => load<Product>("products");

@@ -55,6 +55,13 @@ Fiyat her satırın sonunda, tek sütunda durur. Fotoğraf veritabanındaki
 image_url'dir; yoksa ya da açılmazsa yerinde ince belli bardak çizimi durur.
 Kategoride hiç fotoğraf yoksa satırlar yalnız ad ve fiyattır.
 
+Listede fotoğrafın 320 ya da 640 px boyu iner, ayrıntıda önce küçük boy görünür,
+büyüğü üstüne gelir. Hazır boyların listesi `src/lib/gorsel-boylari.json`;
+`node scripts/gorsel-boylari.mjs <boyutlar.json>` ile yenilenir. Listede olmayan
+fotoğraf (panelden yeni yüklenen) aslıyla gösterilir. Fotoğraf inene kadar yeri
+düz dew rengidir. Ekrandan uzak kategoriler çizilmez; satır boyu değişirse
+MenuSections.tsx içindeki ROW_HEIGHT da değişir.
+
 Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
 
 ## Çizim ve hareket

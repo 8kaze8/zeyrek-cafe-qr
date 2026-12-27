@@ -31,6 +31,8 @@ export interface MenuSection {
   products: Product[];
 }
 
+export const headingId = (categoryId: string) => `kategori-${categoryId}`;
+
 /** Seçili dilde ad yoksa Türkçe ada düşer. */
 export function localName(
   item: Pick<Product, "name_tr" | "name_en" | "name_ar">,

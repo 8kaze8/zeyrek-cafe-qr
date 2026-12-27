@@ -1,7 +1,9 @@
 import {
   lazy,
+  startTransition,
   Suspense,
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -16,12 +18,11 @@ import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
 import { LanguageButton } from "../components/menu/LanguageButton";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
-import { HouseWindows } from "../components/menu/HouseWindows";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
 import { KalandarFire } from "../components/menu/KalandarFire";
 import { MenuHeader } from "../components/menu/MenuHeader";
-import { ProductCard } from "../components/menu/ProductCard";
+import { MenuSections } from "../components/menu/MenuSections";
 import { ProductRow } from "../components/menu/ProductRow";
 import { ProductSheet } from "../components/menu/ProductSheet";
 import { Sheet } from "../components/menu/Sheet";
@@ -35,8 +36,8 @@ import {
 } from "../lib/kalandar";
 import {
   buildSections,
+  headingId,
   localName,
-  rowDensity,
   searchSections,
 } from "../lib/menu";
 import { readMenuCache, writeMenuCache, type MenuData } from "../lib/menuCache";
@@ -73,13 +74,11 @@ function getInitialLanguage(): Language {
 const CATEGORY_KEY = "selectedCategory";
 /** Firebase bağlantı yokken hata vermeden bekler; misafir beklemesin. */
 const LOAD_TIMEOUT = 10000;
-/** Geniş ekranda büyük görselin yanına sığan satır sayısı. */
-const BESIDE_LEAD = 4;
-const headingId = (categoryId: string) => `kategori-${categoryId}`;
 
 export function MenuPage() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
   const [data, setData] = useState<MenuData | null>(readMenuCache);
+  const shownRef = useRef(data);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -141,6 +140,7 @@ export function MenuPage() {
   const barRef = useRef<HTMLDivElement>(null);
   const emberRef = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Önbellekteki menü hemen görünür, tazesi arkadan gelir.
@@ -157,8 +157,12 @@ export function MenuPage() {
         loadCategories().then(counted),
         loadProducts().then(counted),
       ]);
-      setData({ categories, products });
-      writeMenuCache({ categories, products });
+      const fresh = { categories, products };
+      // Önbellektekiyle aynıysa menü yeniden çizilmez.
+      if (JSON.stringify(fresh) === JSON.stringify(shownRef.current)) return;
+      shownRef.current = fresh;
+      startTransition(() => setData(fresh));
+      writeMenuCache(fresh);
     } catch {
       setFailed(true);
     } finally {
@@ -206,10 +210,12 @@ export function MenuPage() {
     if (data) menuReady();
     else if (failed) menuFailed();
   }, [data, failed]);
-  const searching = query.trim() !== "";
+  // Kutudaki harf hemen görünür, liste hemen ardından yetişir.
+  const search = useDeferredValue(query);
+  const searching = search.trim() !== "";
   const results = useMemo(
-    () => searchSections(sections, query),
-    [sections, query]
+    () => searchSections(sections, search),
+    [sections, search]
   );
 
   // Kaydırdıkça bulunulan kategoriyi izle.
@@ -218,55 +224,93 @@ export function MenuPage() {
       setActiveId(null);
       return;
     }
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const root = document.documentElement;
-      const line = (barRef.current?.offsetHeight ?? 0) + 48;
-      let current: string | null = null;
-      for (const { category } of sections) {
-        const heading = document.getElementById(headingId(category.id));
-        if (heading && heading.getBoundingClientRect().top <= line)
-          current = category.id;
-      }
-      // Son bölüm ekranı doldurmasa da sayfa sonunda işaretlensin.
-      if (
-        window.scrollY > 0 &&
-        window.scrollY + window.innerHeight >= root.scrollHeight - 2
-      )
-        current = sections[sections.length - 1].category.id;
-      setActiveId(current);
+    const first = sections[0].category.id;
+    const last = sections[sections.length - 1].category.id;
+    const crossing = new Set<string>();
+    let beyond: string | null = null;
+    let atEnd = false;
+    let observers: IntersectionObserver[] = [];
+    const show = () =>
+      setActiveId(
+        // Son bölüm ekranı doldurmasa da sayfa sonunda işaretlensin.
+        atEnd
+          ? last
+          : (sections.find((s) => crossing.has(s.category.id))?.category.id ??
+              beyond)
+      );
+    const observe = () => {
+      observers.forEach((o) => o.disconnect());
+      crossing.clear();
+      // Yapışkan çubuğun altındaki tek piksellik çizgiyi geçen bölüm okunuyordur.
+      const heading = document.getElementById(headingId(last));
+      const inset =
+        (heading?.getBoundingClientRect().top ?? 0) -
+        (heading?.closest("section")?.getBoundingClientRect().top ?? 0);
+      const line = Math.round((barRef.current?.offsetHeight ?? 0) + 48 - inset);
+      const lineObserver = new IntersectionObserver(
+        (entries) => {
+          for (const {
+            target,
+            isIntersecting,
+            boundingClientRect,
+          } of entries) {
+            const id = (target as HTMLElement).dataset.kategori!;
+            if (isIntersecting) crossing.add(id);
+            else crossing.delete(id);
+            // Çizgi hiçbir bölümde değilse ya menünün önünde ya sonundadır.
+            if (id === first && boundingClientRect.top > line) beyond = null;
+            if (id === last && boundingClientRect.bottom <= line) beyond = last;
+          }
+          show();
+        },
+        {
+          rootMargin: `${-line}px 0px ${line + 1 - window.innerHeight}px 0px`,
+        }
+      );
+      menuRef.current
+        ?.querySelectorAll("section[data-kategori]")
+        .forEach((section) => lineObserver.observe(section));
+      const endObserver = new IntersectionObserver(([entry]) => {
+        atEnd = entry.isIntersecting && window.scrollY > 0;
+        show();
+      });
+      if (endRef.current) endObserver.observe(endRef.current);
+      observers = [lineObserver, endObserver];
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    observe();
+    window.addEventListener("resize", observe);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      observers.forEach((o) => o.disconnect());
+      window.removeEventListener("resize", observe);
     };
   }, [sections, searching]);
 
   // Doğrudan atlar: 170 ürün boyunca kaydırma animasyonu hem yavaş olur hem
   // aradaki bütün görselleri indirtir.
   const goToCategory = (categoryId: string) => {
-    flushSync(() => setQuery(""));
-    const heading = document.getElementById(headingId(categoryId));
+    jumpTo.current = categoryId;
+    setQuery("");
+    // Aramadan çıkılıyorsa liste geri gelince atlanır (aşağıdaki etki).
+    if (!searching) jump();
+  };
+  const jumpTo = useRef<string | null>(null);
+  const jump = () => {
+    const heading = document.getElementById(headingId(jumpTo.current ?? ""));
+    jumpTo.current = null;
     heading?.scrollIntoView({ block: "start" });
     heading?.focus({ preventScroll: true });
     burn(emberRef.current);
     nudge(heading?.closest("section")?.lastElementChild, "translateY(14px)");
   };
 
-  const changeQuery = (value: string) => {
-    const wasSearching = searching;
-    flushSync(() => setQuery(value));
-    if (wasSearching !== (value.trim() !== ""))
-      menuRef.current?.scrollIntoView({ block: "start" });
-  };
+  // Aramaya girince ve çıkınca liste değişir: başından okunur.
+  const wasSearching = useRef(false);
+  useLayoutEffect(() => {
+    if (wasSearching.current === searching) return;
+    wasSearching.current = searching;
+    if (jumpTo.current) jump();
+    else menuRef.current?.scrollIntoView({ block: "start" });
+  }, [searching]);
 
   // Adresteki öbür parametreler (Kalandar önizlemesi) korunur.
   // Kimliği sabit kalır: ürün açılınca listedeki 164 ürün yeniden çizilmez.
@@ -303,8 +347,6 @@ export function MenuPage() {
     0,
     sections.findIndex((s) => s.category.id === activeId)
   );
-
-  const listClass = "grid lg:grid-cols-2 lg:gap-x-8";
 
   return (
     <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
@@ -345,9 +387,9 @@ export function MenuPage() {
                 enterKeyHint="search"
                 autoComplete="off"
                 value={query}
-                onChange={(e) => changeQuery(e.target.value)}
+                onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") changeQuery("");
+                  if (e.key === "Escape") setQuery("");
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
                 aria-label={translations.search_label[language]}
@@ -361,7 +403,7 @@ export function MenuPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    changeQuery("");
+                    setQuery("");
                     searchRef.current?.focus();
                   }}
                   aria-label={translations.search_clear[language]}
@@ -489,7 +531,7 @@ export function MenuPage() {
           )}
 
           {searching && results.length > 0 && (
-            <ul className={listClass}>
+            <ul className="grid lg:grid-cols-2 lg:gap-x-8">
               {results.map(({ product, category }) => (
                 <ProductRow
                   key={product.id}
@@ -507,7 +549,7 @@ export function MenuPage() {
             <div role="status" className="py-12">
               <p className="text-lg font-extrabold [overflow-wrap:anywhere]">
                 {translations.search_empty[language].replace("{query}", () =>
-                  query.trim()
+                  search.trim()
                 )}
               </p>
               <p className="mt-1 text-lg text-moss">
@@ -537,81 +579,22 @@ export function MenuPage() {
               </button>
             )}
 
-          {!searching &&
-            sections.map((section, i) => {
-              const { category, products } = section;
-              const density = rowDensity(category.id);
-              const lead =
-                density === "large" && products[0].image_url
-                  ? products[0]
-                  : null;
-              const rest = lead ? products.slice(1) : products;
-              const photo = !products.some((p) => p.image_url)
-                ? "none"
-                : density === "line"
-                  ? "small"
-                  : "large";
-              const rows = (list: Product[]) =>
-                list.map((product) => (
-                  <ProductRow
-                    key={product.id}
-                    product={product}
-                    language={language}
-                    photo={photo}
-                    onOpen={openProduct}
-                  />
-                ));
-              return (
-                <section
-                  key={category.id}
-                  aria-labelledby={headingId(category.id)}
-                  className={kalandar ? "pt-10 first-of-type:pt-0" : "pt-8"}
-                >
-                  <div className={kalandar ? "cephe" : undefined}>
-                    <h2
-                      id={headingId(category.id)}
-                      tabIndex={-1}
-                      className={clsx(
-                        "jump-target min-w-0 font-display text-[clamp(1.625rem,8.2vw,2rem)] leading-tight outline-none",
-                        kalandar && "flex-[1_1_5.5em]",
-                        !kalandar && "border-b-2 border-spruce pb-1"
-                      )}
-                    >
-                      {localName(category, language)}
-                    </h2>
-                    {kalandar && (
-                      <HouseWindows
-                        index={i}
-                        lit={i <= activeIndex}
-                        quiet={ikram !== null}
-                      />
-                    )}
-                  </div>
-                  <div>
-                    {lead && (
-                      <div className="items-start gap-x-8 pt-4 lg:grid lg:grid-cols-2">
-                        <ul className="pb-2">
-                          <ProductCard
-                            product={lead}
-                            language={language}
-                            onOpen={openProduct}
-                          />
-                        </ul>
-                        {/* Geniş ekranda büyük görselin yanı boş kalmaz. */}
-                        <ul>{rows(rest.slice(0, BESIDE_LEAD))}</ul>
-                      </div>
-                    )}
-                    <ul className={listClass}>
-                      {rows(lead ? rest.slice(BESIDE_LEAD) : rest)}
-                    </ul>
-                  </div>
-                </section>
-              );
-            })}
+          {/* Arama sırasında yerinde bekler, dönünce baştan kurulmaz. */}
+          <div hidden={searching}>
+            <MenuSections
+              sections={sections}
+              language={language}
+              kalandar={kalandar}
+              activeIndex={activeIndex}
+              quiet={ikram !== null}
+              onOpen={openProduct}
+            />
+          </div>
         </main>
       </div>
 
       {kalandar && data && !searching && <KalandarFire language={language} />}
+      <div ref={endRef} className="-mt-px h-px" />
 
       {panel === "kategori" && (
         <Sheet

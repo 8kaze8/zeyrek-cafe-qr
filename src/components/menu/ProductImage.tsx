@@ -1,20 +1,21 @@
 import { useState } from "react";
 import clsx from "clsx";
-import { imageSrcSet, optimizedImage } from "../../lib/image";
+import { photoSizes } from "../../lib/photoSizes";
 
 interface ProductImageProps {
   /** Veritabanındaki image_url; boşsa yedek çizim görünür. */
   url: string | null | undefined;
   alt: string;
-  /** İstenecek genişlikler (px), küçükten büyüğe. */
-  widths: number[];
   sizes: string;
-  eager?: boolean;
+  /** Ürün ayrıntısı: listede inmiş küçük boy hemen görünür, büyüğü üstüne gelir. */
+  detail?: boolean;
+  /** İlk ekrandaki fotoğraf beklemeden iner; "high" en önemlisidir. */
+  priority?: "high" | "eager";
   /** Kutunun oranını verir; görsel gelse de gelmese de yer değişmez. */
   className?: string;
 }
 
-/** Önce küçültülmüş görsel, olmazsa aslı, o da olmazsa ince belli bardak. */
+/** Önce hazır küçük boy, olmazsa aslı, o da olmazsa ince belli bardak. */
 export function ProductImage({ url, className, ...image }: ProductImageProps) {
   return (
     <span className={clsx("relative block overflow-hidden bg-dew", className)}>
@@ -24,36 +25,52 @@ export function ProductImage({ url, className, ...image }: ProductImageProps) {
   );
 }
 
+const FILL = "absolute inset-0 h-full w-full object-cover";
+
 function Photo({
   url,
   alt,
-  widths,
   sizes,
-  eager = false,
+  detail,
+  priority,
 }: Omit<ProductImageProps, "className">) {
-  const [attempt, setAttempt] = useState<"optimized" | "original" | "failed">(
-    "optimized"
+  const [attempt, setAttempt] = useState<"sized" | "original" | "failed">(
+    "sized"
   );
   if (!url || attempt === "failed") return <TeaGlass />;
-  const optimized = attempt === "optimized";
+  const ready = attempt === "sized" ? photoSizes(url) : null;
   return (
-    <img
-      // sizes ve srcSet, src'den önce: Safari yoksa büyük görseli de indirir.
-      sizes={sizes}
-      srcSet={optimized ? imageSrcSet(url, widths) : undefined}
-      src={
-        optimized
-          ? optimizedImage(url, { width: widths[widths.length - 1] })
-          : url
-      }
-      width={400}
-      height={400}
-      alt={alt}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      onError={() => setAttempt(optimized ? "original" : "failed")}
-      className="absolute inset-0 h-full w-full object-cover"
-    />
+    <>
+      {detail && ready && (
+        <img
+          src={ready.small}
+          width={400}
+          height={400}
+          alt=""
+          onError={(e) => (e.currentTarget.hidden = true)}
+          className={FILL}
+        />
+      )}
+      <img
+        // React 18 bu özniteliği yalnız küçük harfle tanır.
+        {...(priority === "high" && { fetchpriority: "high" })}
+        // loading, sizes ve srcSet src'den önce: Safari yoksa hemen indirir.
+        loading={priority || detail ? "eager" : "lazy"}
+        decoding="async"
+        sizes={ready ? sizes : undefined}
+        srcSet={
+          ready
+            ? `${detail ? "" : `${ready.small} 320w, `}${ready.large} 640w${detail ? `, ${url} 1200w` : ""}`
+            : undefined
+        }
+        src={ready ? ready.large : url}
+        width={400}
+        height={400}
+        alt={alt}
+        onError={() => setAttempt(ready ? "original" : "failed")}
+        className={FILL}
+      />
+    </>
   );
 }
 

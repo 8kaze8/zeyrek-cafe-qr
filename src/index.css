@@ -203,6 +203,22 @@
     );
   }
 
+  /* Ekrandan uzak kategorinin ürünleri çizilmez, yeri satır sayısından bilinir:
+     kaydırma çubuğu ve kategoriye atlama şaşmaz. Yan pay odak çerçevesi için. */
+  .bolum-ic {
+    margin-inline: -8px;
+    padding-inline: 8px;
+    content-visibility: auto;
+    contain-intrinsic-height: auto
+      calc(var(--satir) * var(--boy) + var(--kart) * (75vw + 41px));
+  }
+  @screen lg {
+    .bolum-ic {
+      contain-intrinsic-height: auto
+        calc(var(--satir-genis) * var(--boy) + var(--kart) * 16px);
+    }
+  }
+
   /* Kategori başlığı: kar tutmuş saçak, altında ahşap duvar. */
   .cephe {
     overflow-wrap: anywhere;

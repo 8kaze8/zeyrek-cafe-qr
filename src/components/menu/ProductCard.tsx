@@ -7,6 +7,8 @@ import { ProductImage } from "./ProductImage";
 interface ProductCardProps {
   product: Product;
   language: Language;
+  /** İlk ekrandaki kart; fotoğrafı beklemeden iner. */
+  priority?: "high" | "eager";
   onOpen: (product: Product) => void;
 }
 
@@ -14,6 +16,7 @@ interface ProductCardProps {
 export const ProductCard = memo(function ProductCard({
   product,
   language,
+  priority,
   onOpen,
 }: ProductCardProps) {
   const description = product[`description_${language}`];
@@ -27,8 +30,8 @@ export const ProductCard = memo(function ProductCard({
         <ProductImage
           url={product.image_url}
           alt=""
-          widths={[400, 800, 1100]}
           sizes="(min-width: 1024px) 424px, 100vw"
+          priority={priority}
           className="aspect-[4/3] w-full rounded-md"
         />
         <span className="mt-2 flex items-baseline justify-between gap-x-3 text-2xl font-extrabold leading-snug">
