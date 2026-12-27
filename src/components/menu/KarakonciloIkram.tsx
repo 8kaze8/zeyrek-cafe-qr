@@ -165,7 +165,7 @@ export default function KarakonciloIkram({
               type="button"
               aria-haspopup="dialog"
               onClick={onOpen}
-              className="min-h-[3.5rem] min-w-0 flex-1 px-3 py-2 text-start text-base font-extrabold leading-snug [overflow-wrap:anywhere]"
+              className="min-h-[3.5rem] min-w-0 flex-1 px-3 py-2 text-start text-base leading-snug [overflow-wrap:anywhere]"
             >
               {trial && (
                 <span className="block text-fiyat">
@@ -276,7 +276,7 @@ function Game({
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="mt-1 text-2xl font-extrabold leading-tight outline-none"
+          className="mt-1 text-2xl leading-tight outline-none"
         >
           {heading[language]}
         </h2>
@@ -390,10 +390,10 @@ function AnswerForm({
         {message && (
           <p
             key={reply.count}
-            className="mt-3 border-s-4 border-fiyat ps-3 text-base font-extrabold leading-snug"
+            className="mt-3 text-base leading-snug text-fiyat"
           >
             {reply.verdict === "yanlis" && (
-              <span className="block font-medium">
+              <span className="block text-ink">
                 {I.TEXT.answer[language]}: <bdi>{said}</bdi>
               </span>
             )}
@@ -401,7 +401,7 @@ function AnswerForm({
           </p>
         )}
       </div>
-      <label htmlFor={id} className="mt-3 block text-lg font-extrabold">
+      <label htmlFor={id} className="mt-3 block text-lg">
         {I.TEXT.answer[language]}
       </label>
       <div ref={rowRef} className="cevap mt-1 flex flex-wrap gap-2">
@@ -422,10 +422,7 @@ function AnswerForm({
           aria-describedby={`${id}-hata ${id}-ipucu`}
           className="min-h-[3.25rem] min-w-0 flex-[1_1_9rem] rounded-md border border-reed bg-surface px-3 text-xl text-ink"
         />
-        <button
-          type="submit"
-          className="min-h-[3.25rem] rounded-md border-2 border-ink bg-surface px-4 text-lg font-extrabold"
-        >
+        <button type="submit" className="dugme-ana">
           {I.TEXT.send[language]}
         </button>
       </div>
@@ -477,7 +474,7 @@ function Prize({
       </p>
       <button
         type="button"
-        className="basili-tut mt-4 min-h-[3.5rem] w-full rounded-md border-2 border-ink bg-surface px-4 py-2 text-lg font-extrabold"
+        className="basili-tut mt-4 min-h-[3.5rem] w-full rounded-md border border-reed bg-surface px-4 py-2 text-lg"
         data-basili={holding || undefined}
         style={{ "--tut": `${I.HOLD_MS}ms` } as React.CSSProperties}
         onPointerDown={(e) => {

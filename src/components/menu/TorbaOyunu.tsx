@@ -91,10 +91,7 @@ export default function TorbaOyunu({
   const categoryName = category ? localName(category, language) : "";
   return (
     <section ref={ref} aria-labelledby="kalandar-torbasi" className="torba">
-      <h2
-        id="kalandar-torbasi"
-        className="text-2xl font-extrabold leading-tight"
-      >
+      <h2 id="kalandar-torbasi" className="text-2xl leading-tight">
         {text.title[language]}
       </h2>
 
@@ -139,7 +136,7 @@ export default function TorbaOyunu({
             key={pick.turn}
             type="button"
             onClick={() => onOpen(product)}
-            className="torba-urun flex w-full items-center gap-3 border-y border-line py-2 text-start hover:bg-dew/60"
+            className="torba-urun satir flex items-center gap-3 py-2 text-start"
           >
             <ProductImage
               url={product.image_url}
@@ -149,7 +146,7 @@ export default function TorbaOyunu({
             />
             <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
               <span className="min-w-0">
-                <span className="block text-lg font-extrabold leading-snug [overflow-wrap:anywhere]">
+                <span className="block text-lg leading-snug [overflow-wrap:anywhere]">
                   {name}
                 </span>
                 <span className="mt-1 block text-base leading-snug text-moss">
