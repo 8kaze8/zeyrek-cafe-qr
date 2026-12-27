@@ -41,6 +41,17 @@ Büyük harfli üst başlık yok.
 - line: kahve, çay, meşrubat, nargile, görselsiz kategori. Ad ve fiyat;
   görsel varsa detayda.
 
+## Kalandar (1-14 Ocak)
+
+Ana tasarımın üstüne gelen tek bölüm: çizim, karşılama, mani, menüdeki
+Karadeniz yemekleri. Arama ve kategori şeridi hep üstünde kalır; pencere açmaz,
+hareket etmez. Tarih ve ürünler `src/lib/kalandar.ts` içinde, önizleme
+`?kalandar=1`.
+
+- Çizim düz renktir; kontur ve gölge yoktur. Mısır sarısı, ahşap ve ten rengi
+  yalnızca çizimde; kesan burada oyuncunun keşanıdır.
+- Mani yöre ağzıyla aynen yazılır. Menüde olmayan yemek, etkinlik, ikram yazılmaz.
+
 ## Metin
 
 Yalnızca işe yarayan cümle. Slogan, emoji, "Yeni" hapı ve doğrulanmamış bilgi

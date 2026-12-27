@@ -13,6 +13,7 @@ import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
+import { KalandarSection } from "../components/menu/KalandarSection";
 import { MenuHeader } from "../components/menu/MenuHeader";
 import { ProductImage } from "../components/menu/ProductImage";
 import { ProductRow } from "../components/menu/ProductRow";
@@ -20,6 +21,11 @@ import { ProductSheet } from "../components/menu/ProductSheet";
 import { Sheet } from "../components/menu/Sheet";
 import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
 import { formatPrice } from "../lib/format";
+import {
+  findRegionalProducts,
+  isKalandar,
+  KALANDAR_PARAM,
+} from "../lib/kalandar";
 import {
   buildSections,
   findNewProducts,
@@ -109,6 +115,15 @@ export function MenuPage() {
     [data]
   );
   const newProducts = useMemo(() => findNewProducts(sections), [sections]);
+  const kalandarPreview = searchParams.get(KALANDAR_PARAM);
+  const kalandar = useMemo(
+    () => isKalandar(kalandarPreview),
+    [kalandarPreview]
+  );
+  const regionalProducts = useMemo(
+    () => findRegionalProducts(sections),
+    [sections]
+  );
   const searching = query.trim() !== "";
   const results = useMemo(
     () => searchSections(sections, query),
@@ -172,13 +187,20 @@ export function MenuPage() {
       menuRef.current?.scrollIntoView({ block: "start" });
   };
 
-  const openProduct = (product: Product) =>
-    navigate(`?${PRODUCT_PARAM}=${encodeURIComponent(product.id)}`, {
-      state: { fromMenu: true },
-    });
+  // Adresteki öbür parametreler (Kalandar önizlemesi) korunur.
+  const openProduct = (product: Product) => {
+    const params = new URLSearchParams(searchParams);
+    params.set(PRODUCT_PARAM, product.id);
+    navigate({ search: params.toString() }, { state: { fromMenu: true } });
+  };
   const closeProduct = () => {
-    if (location.state?.fromMenu) navigate(-1);
-    else navigate(location.pathname, { replace: true });
+    if (location.state?.fromMenu) {
+      navigate(-1);
+      return;
+    }
+    const params = new URLSearchParams(searchParams);
+    params.delete(PRODUCT_PARAM);
+    navigate({ search: params.toString() }, { replace: true });
   };
 
   const openId = searchParams.get(PRODUCT_PARAM);
@@ -344,6 +366,15 @@ export function MenuPage() {
                 {translations.search_empty_hint[language]}
               </p>
             </div>
+          )}
+
+          {!searching && kalandar && sections.length > 0 && (
+            <KalandarSection
+              products={regionalProducts}
+              language={language}
+              listClass={listClass}
+              onOpen={openProduct}
+            />
           )}
 
           {!searching && newProducts.length > 0 && (
