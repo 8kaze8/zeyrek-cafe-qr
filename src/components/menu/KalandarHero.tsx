@@ -34,16 +34,11 @@ const AWAKE: [number, number][] = [
 
 /** Yağan taneler: yatay yer (%), düşme süresi ve başlangıç (sn). */
 const SNOW: [number, number, number][] = [
-  [6, 11, 2],
-  [17, 14, 9],
+  [8, 14, 2],
   [29, 12, 5],
-  [38, 15, 13],
-  [49, 11, 8],
-  [58, 13, 1],
-  [68, 15, 6],
-  [77, 12, 10],
-  [87, 14, 3],
-  [95, 11, 6],
+  [49, 15, 8],
+  [68, 13, 1],
+  [87, 14, 10],
 ];
 
 interface KalandarHeroProps {
@@ -62,7 +57,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
       ref={ref}
       className="relative overflow-hidden bg-[#1c435c] text-cream"
     >
-      <div className="sahne absolute inset-x-0 bottom-0 h-[380px] lg:h-[calc(340px+10vw)]">
+      <div className="sahne absolute inset-x-0 bottom-0 h-[324px] lg:h-[max(406px,176px+18vw)]">
         <img
           src={valley}
           data-soba-sahne=""
@@ -177,7 +172,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
           />
         ))}
       </div>
-      <div className="pointer-events-none relative mx-auto flex min-h-[380px] max-w-6xl flex-col kenar pb-[196px] pt-3 lg:pb-[140px] lg:min-h-[calc(340px+10vw)] lg:pt-6">
+      <div className="pointer-events-none relative mx-auto flex max-w-6xl flex-col kenar pb-[164px] pt-3 lg:min-h-[max(406px,176px+18vw)] lg:pb-[84px] lg:pt-5">
         <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           {logo}
           {languages}
@@ -185,7 +180,7 @@ export function KalandarHero({ language, logo, languages }: KalandarHeroProps) {
         <p
           lang="tr"
           dir="ltr"
-          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-6 lg:text-[3.5rem] lg:rtl:text-[42px]"
+          className="mt-2 font-display text-[clamp(1.875rem,9.2vw,2.375rem)] leading-[1.05] lg:mt-4 lg:text-[3.5rem] lg:rtl:text-[42px]"
           style={{ textAlign: language === "ar" ? "right" : "left" }}
         >
           <span className="block">{MANI[0]}</span>

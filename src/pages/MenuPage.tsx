@@ -110,11 +110,15 @@ export function MenuPage() {
   useLayoutEffect(() => {
     leaving.current = false;
     if (panel) return;
-    window.history.scrollRestoration = "auto";
     const then = afterClose.current;
     afterClose.current = null;
     // Pencere kapanıp odağı geri verdikten sonra çalışır.
     if (then) queueMicrotask(then);
+    // Hemen "auto" yapılırsa iPhone eski konumu geri yükler, kategoriye gidilmez.
+    const timer = setTimeout(() => {
+      window.history.scrollRestoration = "auto";
+    }, 300);
+    return () => clearTimeout(timer);
   }, [location.key, panel]);
 
   const [lastId] = useState(() => {
@@ -578,27 +582,6 @@ export function MenuPage() {
             </div>
           )}
 
-          {!searching &&
-            lastId &&
-            lastId !== sections[0]?.category.id &&
-            sections.some((x) => x.category.id === lastId) && (
-              <button
-                type="button"
-                onClick={() => goToCategory(lastId)}
-                className="flex min-h-[2.75rem] max-w-full flex-wrap items-center gap-x-2 py-2 text-start text-lg [overflow-wrap:anywhere]"
-              >
-                <span className="text-moss">
-                  {translations.last_viewed[language]}:
-                </span>
-                <span className="font-extrabold text-fiyat underline underline-offset-4">
-                  {localName(
-                    sections.find((x) => x.category.id === lastId)!.category,
-                    language
-                  )}
-                </span>
-              </button>
-            )}
-
           {/* Arama sırasında yerinde bekler, dönünce baştan kurulmaz. */}
           <div hidden={searching}>
             <MenuSections
@@ -632,6 +615,25 @@ export function MenuPage() {
             <h2 className="pe-14 text-2xl font-extrabold">
               {translations.categories_label[language]}
             </h2>
+            {lastId &&
+              lastId !== sections[0]?.category.id &&
+              sections.some((x) => x.category.id === lastId) && (
+                <button
+                  type="button"
+                  onClick={() => goBack(() => goToCategory(lastId))}
+                  className="mt-2 flex min-h-[2.75rem] max-w-full flex-wrap items-center gap-x-2 py-2 text-start text-lg [overflow-wrap:anywhere]"
+                >
+                  <span className="text-moss">
+                    {translations.last_viewed[language]}:
+                  </span>
+                  <span className="font-extrabold text-fiyat underline underline-offset-4">
+                    {localName(
+                      sections.find((x) => x.category.id === lastId)!.category,
+                      language
+                    )}
+                  </span>
+                </button>
+              )}
             <CategoryIndex
               sections={sections}
               activeId={activeId}

@@ -1,4 +1,5 @@
 import { memo } from "react";
+import clsx from "clsx";
 import type { Language, Product } from "../../types/menu";
 import translations from "../../../translations.json";
 import { formatPrice } from "../../lib/format";
@@ -11,6 +12,8 @@ interface ProductCardProps {
   language: Language;
   /** Kalandar'da fotoğraf kepenkli penceredir, gündüz düz durur. */
   kalandar: boolean;
+  /** Kategorinin tek ürünü: geniş ekranda ad ve fiyat fotoğrafın yanındadır. */
+  alone: boolean;
   /** İlk ekrandaki kart; fotoğrafı beklemeden iner. */
   priority?: "high" | "eager";
   onOpen: (product: Product) => void;
@@ -22,20 +25,28 @@ export const ProductCard = memo(function ProductCard({
   product,
   language,
   kalandar,
+  alone,
   priority,
   onOpen,
 }: ProductCardProps) {
   const name = localName(product, language);
   const description = product[`description_${language}`];
   return (
-    <li className="max-w-xl lg:max-w-none">
+    <li
+      className={clsx(
+        "max-w-xl lg:max-w-none",
+        alone && kalandar && "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8"
+      )}
+    >
       {kalandar && (
-        <ShutterWindow
-          url={product.image_url}
-          name={name}
-          language={language}
-          priority={priority}
-        />
+        <div>
+          <ShutterWindow
+            url={product.image_url}
+            name={name}
+            language={language}
+            priority={priority}
+          />
+        </div>
       )}
       <button
         type="button"

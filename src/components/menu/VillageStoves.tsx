@@ -6,7 +6,7 @@ import * as C from "./cizim";
 
 /** Karşı kıyının evleri: telefondaki ve geniş ekrandaki yer (sahne birimi). */
 const HOUSES = [
-  { x: 583, wide: 806, y: 420 },
+  { x: 570, wide: 806, y: 420 },
   { x: 655, wide: 882, y: 416 },
 ];
 const SPARKS = [-15, -5, 4, 13, 0];
@@ -125,13 +125,11 @@ export function VillageStoves({ language, lit, onLight }: VillageStovesProps) {
 /**
  * Oyuncuların kapısını çaldığı ev: sobası baştan yanıktır. Her odun ateşi bir
  * seviye harlar, atılmazsa yavaşça iner. Seviye CSS'e --har (0-5) olarak geçer.
- * İlk dokunuşa kadar kor nefes alır gibi parlar; yükleme sobasına dokunan için de susar.
+ * İlk dokunuşa kadar kor nefes alır gibi parlar.
  */
 export function DoorStove({ language }: { language: Language }) {
   const [fire, setFire] = useState({ level: 0, rising: false });
-  const [inviting, setInviting] = useState(
-    () => !document.documentElement.hasAttribute("data-soba-dokundu")
-  );
+  const [inviting, setInviting] = useState(true);
   const house = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const { level, rising } = fire;

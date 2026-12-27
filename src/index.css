@@ -314,6 +314,12 @@
     border-color: #8a5a37 #7d5030 #6b4327;
     background: #2b1b12;
   }
+  /* İlk ürünün fiyatı telefonda ilk ekrana girsin. */
+  @media (max-width: 1023px) {
+    .ilk-kart .pencere {
+      aspect-ratio: 16 / 10;
+    }
+  }
   .pencere::after {
     content: "";
     @apply absolute inset-0;
@@ -355,12 +361,12 @@
 
   /* Sahnedeki yerler çizimin birimiyle verilir; --k bir birimin boyudur. */
   .sahne {
-    --k: max(calc(380px / 600), calc(100vw / 1600));
+    --k: max(calc(324px / 600), calc(100vw / 1600));
     --kay: 0;
   }
   @screen lg {
     .sahne {
-      --k: max(calc((340px + 10vw) / 600), calc(100vw / 1600));
+      --k: max(calc(max(406px, 176px + 18vw) / 600), calc(100vw / 1600));
       --kay: 370;
     }
     /* Çizim aynalanmaz; yazı sağa geçince oyuncular ve ev sola kayar. */
@@ -391,6 +397,17 @@
     [dir="rtl"] .koy-evi {
       left: calc(50% + (var(--genis-x) - 840) * var(--k));
     }
+  }
+  /* Çizim küçülse de dokunma alanı 44 px'in altına inmez. */
+  .koy-evi::before,
+  .kapi-sobasi::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
   }
   .koy-evi svg {
     position: absolute;
@@ -556,13 +573,8 @@
     background: #8fa6b2;
   }
   /* Duman yazının arkasından geçiyorsa koyulaşır, yazı 4,5:1'in altına inmez. */
-  @media (max-width: 359px) {
-    .duman-yeri .gur-duman.gur-duman {
-      background: #4a6b7e;
-    }
-  }
   @media (max-width: 1023px) {
-    [dir="rtl"] .duman-yeri .gur-duman.gur-duman {
+    .duman-yeri .gur-duman.gur-duman {
       background: #4a6b7e;
     }
   }

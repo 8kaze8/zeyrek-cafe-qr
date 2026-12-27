@@ -18,7 +18,7 @@ export function LanguagePicker({
       role="group"
       aria-label={CHANGE_LANGUAGE}
       dir="ltr"
-      className="grid max-w-[min(28rem,100%)] flex-[1_1_14.25rem] grid-cols-[repeat(auto-fit,minmax(4.6rem,1fr))] rounded-md bg-[#0e1b26] p-[3px] lg:max-w-[22rem]"
+      className="grid max-w-[min(28rem,100%)] flex-[1_1_10.5rem] grid-cols-[repeat(auto-fit,minmax(3.3rem,1fr))] rounded-md bg-[#0e1b26] p-[3px] lg:max-w-[22rem]"
     >
       {LANGUAGES.map(({ code, label }) => (
         <button

@@ -85,18 +85,26 @@ export const MenuSections = memo(function MenuSections({
         </div>
         <div className={clsx("bolum-ic", kalandar && "ev-ici")} style={height}>
           {lead && (
-            <div className="items-start gap-x-8 pt-4 lg:grid lg:grid-cols-2">
-              <ul>
+            <div
+              className={clsx(
+                "items-start gap-x-8 lg:grid lg:grid-cols-2",
+                i === 0 ? "ilk-kart pt-2" : "pt-4"
+              )}
+            >
+              <ul className={rest.length ? undefined : "lg:col-span-2"}>
                 <ProductCard
                   product={lead}
                   language={language}
                   kalandar={kalandar}
+                  alone={rest.length === 0}
                   priority={i === 0 ? "high" : undefined}
                   onOpen={onOpen}
                 />
               </ul>
               {/* Geniş ekranda büyük görselin yanı boş kalmaz. */}
-              <ul>{rows(rest.slice(0, BESIDE_LEAD), i === 0)}</ul>
+              {rest.length > 0 && (
+                <ul>{rows(rest.slice(0, BESIDE_LEAD), i === 0)}</ul>
+              )}
             </div>
           )}
           <ul className="grid lg:grid-cols-2 lg:gap-x-8">
