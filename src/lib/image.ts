@@ -28,6 +28,14 @@ function isRemote(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
+/** CDN'in erişebileceği adres. Sitenin kendi dosyaları (/roll.jpg) yalnızca
+ *  yayındayken dışarıdan okunabilir. */
+function absoluteUrl(url: string): string | null {
+  if (isRemote(url)) return url;
+  const { origin, protocol } = window.location;
+  return url.startsWith("/") && protocol === "https:" ? origin + url : null;
+}
+
 export interface ImageOptions {
   width?: number;
   quality?: number;
@@ -43,9 +51,10 @@ export function optimizedImage(
   { width = 600, quality = 75 }: ImageOptions = {}
 ): string {
   if (!url) return PLACEHOLDER_IMAGE;
-  if (!isRemote(url)) return url; // data:, blob:, göreli → olduğu gibi
+  const source = absoluteUrl(url);
+  if (!source) return url; // data:, blob:, yerel geliştirme → olduğu gibi
   const params = new URLSearchParams({
-    url,
+    url: source,
     w: String(width),
     q: String(quality),
     output: "webp",
@@ -59,7 +68,7 @@ export function imageSrcSet(
   widths: number[],
   quality?: number
 ): string | undefined {
-  if (!url || !isRemote(url)) return undefined;
+  if (!url || !absoluteUrl(url)) return undefined;
   return widths
     .map((w) => `${optimizedImage(url, { width: w, quality })} ${w}w`)
     .join(", ");

@@ -1,391 +1,471 @@
-import { useState, useEffect, useRef } from "react";
-import { CategoryList } from "../components/CategoryList";
-import { ProductList } from "../components/ProductList";
-import { LanguageSelector } from "../components/LanguageSelector";
-import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
-import type { Category, Product, Language } from "../types/menu";
-import toast from "react-hot-toast";
-import logo from "../assets/logo/zeyrek-cafe-logo.png";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
+import clsx from "clsx";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { LayoutList, Search, X } from "lucide-react";
 import translations from "../../translations.json";
-import { PromoModal } from "../components/PromoModal";
-import { readMenuCache, writeMenuCache } from "../lib/menuCache";
-import { optimizedImage } from "../lib/image";
+import { CategoryIndex } from "../components/menu/CategoryIndex";
+import { CategoryTabs } from "../components/menu/CategoryTabs";
+import { MenuHeader } from "../components/menu/MenuHeader";
+import { ProductImage } from "../components/menu/ProductImage";
+import { ProductRow } from "../components/menu/ProductRow";
+import { ProductSheet } from "../components/menu/ProductSheet";
+import { Sheet } from "../components/menu/Sheet";
+import { fetchCategories, fetchProducts } from "../lib/firebase-admin";
+import { formatPrice } from "../lib/format";
+import {
+  buildSections,
+  findNewProducts,
+  localName,
+  searchSections,
+} from "../lib/menu";
+import { readMenuCache, writeMenuCache, type MenuData } from "../lib/menuCache";
+import type { Language, Product } from "../types/menu";
 
-const BACKGROUND_URL = optimizedImage(
-  "https://i.ibb.co/q3c0YP8N/arkaplan.webp",
-  {
-    width: 1280,
-    quality: 70,
+const LANGUAGE_KEY = "selectedLanguage";
+/** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
+const PRODUCT_PARAM = "urun";
+
+function isLanguage(value: string | null): value is Language {
+  return value === "tr" || value === "en" || value === "ar";
+}
+
+/** Kayıtlı dil, yoksa cihaz dili, o da desteklenmiyorsa Türkçe. */
+function getInitialLanguage(): Language {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_KEY);
+    if (isLanguage(stored)) return stored;
+  } catch {
+    // depolama kapalı → cihaz diline bak
   }
-);
+  const device = (navigator.language || "").slice(0, 2).toLowerCase();
+  return isLanguage(device) ? device : "tr";
+}
 
-// Dönen başlık metinleri (sabit). Bileşen dışında tutulunca her render'da
-// yeniden oluşmaz ve useEffect bağımlılık uyarısı ortadan kalkar.
-const languagePrompts = [
-  { text: "Dili seçiniz", lang: "tr" },
-  { text: "Choose language", lang: "en" },
-  { text: "اختر اللغة", lang: "ar" },
-];
-const categoryPrompts = [
-  { text: "Kategorileri kaydırın", lang: "tr" },
-  { text: "Scroll categories", lang: "en" },
-  { text: "اسحب التصنيفات", lang: "ar" },
-];
+const headingId = (categoryId: string) => `kategori-${categoryId}`;
 
 export function MenuPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  // localStorage'dan başlat; yoksa sistem/tarayıcı diline göre otomatik seç.
-  const getInitialLanguage = (): Language => {
-    const stored = localStorage.getItem("selectedLanguage");
-    if (stored === "tr" || stored === "en" || stored === "ar") return stored;
-    // İlk ziyaret: cihaz diline göre (desteklenen 3 dilden biri).
-    const sys = (navigator.language || "").toLowerCase();
-    if (sys.startsWith("ar")) return "ar";
-    if (sys.startsWith("en")) return "en";
-    if (sys.startsWith("tr")) return "tr";
-    return "tr"; // desteklenmeyen diller için yerel varsayılan
-  };
-  const getInitialCategory = () => {
-    return localStorage.getItem("selectedCategory") || null;
-  };
-  const [selectedLanguage, setSelectedLanguage] =
-    useState<Language>(getInitialLanguage());
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(
-    getInitialCategory()
-  );
-  const [loading, setLoading] = useState(true);
-  const [promoOpen, setPromoOpen] = useState(true);
+  const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [data, setData] = useState<MenuData | null>(readMenuCache);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [indexOpen, setIndexOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
-  // Animasyonlu dil başlığı için
-  const [promptIndex, setPromptIndex] = useState(0);
-  const [fade, setFade] = useState(true);
-  const promptTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    promptTimeout.current = setTimeout(() => {
-      setFade(false);
-      setTimeout(() => {
-        setPromptIndex((prev) => (prev + 1) % languagePrompts.length);
-        setFade(true);
-      }, 400); // fade out süresi
-    }, 2200); // gösterim süresi
-    return () => {
-      if (promptTimeout.current) clearTimeout(promptTimeout.current);
-    };
-  }, [promptIndex]);
+  const barRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  // Kategori kaydırma başlığı için
-  const [catPromptIndex, setCatPromptIndex] = useState(0);
-  const [catFade, setCatFade] = useState(true);
-  const catPromptTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    catPromptTimeout.current = setTimeout(() => {
-      setCatFade(false);
-      setTimeout(() => {
-        setCatPromptIndex((prev) => (prev + 1) % categoryPrompts.length);
-        setCatFade(true);
-      }, 400);
-    }, 2200);
-    return () => {
-      if (catPromptTimeout.current) clearTimeout(catPromptTimeout.current);
-    };
-  }, [catPromptIndex]);
-
-  // Açılış popup'ı içeriği (3 dil). Yeni eklenen iki ürünü tanıtır.
-  const promoContent =
-    selectedLanguage === "en"
-      ? {
-          badge: "NEW",
-          title: "New Treats",
-          subtitle: "Two sweet new stars just joined our menu!",
-          actionLabel: "See on the menu",
-          items: [
-            {
-              name: "Chimney Roll",
-              price: "450 ₺",
-              description:
-                "Crispy chimney cake with chocolate, caramel, hazelnuts and fresh berries.",
-              imageUrl: "/roll.jpg",
-            },
-            {
-              name: "Bucket Bubble Waffle",
-              price: "550 ₺",
-              description:
-                "Bubble waffle in a bucket with cream, chocolate sauce, fresh fruit and nuts.",
-              imageUrl: "/kova-waffle.jpg",
-            },
-          ],
-        }
-      : selectedLanguage === "ar"
-        ? {
-            badge: "جديد",
-            title: "نكهات جديدة",
-            subtitle: "نجمتان حلوتان جديدتان في قائمتنا!",
-            actionLabel: "شاهد في القائمة",
-            items: [
-              {
-                name: "تشيمني رول",
-                price: "٤٥٠ ₺",
-                description:
-                  "كيك المدخنة المقرمش مع الشوكولاتة والكراميل والبندق والتوت الطازج.",
-                imageUrl: "/roll.jpg",
-              },
-              {
-                name: "وافل الفقاعات بالدلو",
-                price: "٥٥٠ ₺",
-                description:
-                  "وافل الفقاعات في دلو مع الكريمة وصوص الشوكولاتة والفواكه والمكسرات.",
-                imageUrl: "/kova-waffle.jpg",
-              },
-            ],
-          }
-        : {
-            badge: "YENİ",
-            title: "Yeni Lezzetler",
-            subtitle: "Menümüze katılan iki tatlı yeni yıldız!",
-            actionLabel: "Menüde Gör",
-            items: [
-              {
-                name: "Chimney Roll",
-                price: "450 ₺",
-                description:
-                  "Çıtır kütük pasta; çikolata, karamel, fındık ve taze meyvelerle.",
-                imageUrl: "/roll.jpg",
-              },
-              {
-                name: "Kova Waffle",
-                price: "550 ₺",
-                description:
-                  "Kovada baloncuk waffle; krema, çikolata sosu, taze meyve ve fındık.",
-                imageUrl: "/kova-waffle.jpg",
-              },
-            ],
-          };
-
-  useEffect(() => {
-    // Seçili kategoriyi gelen veriye göre doğrular. Mevcut seçim listede yoksa
-    // (kategori silinmiş/yeniden adlandırılmış ya da hiç seçim yok) ilk
-    // kategoriye düşer; böylece menü asla "boş" kilitlenmez.
-    const pickValidCategory = (
-      cats: Category[],
-      current: string | null
-    ): string | null => {
-      if (current && cats.some((c) => c.id === current)) return current;
-      return cats.length > 0 ? cats[0].id : null;
-    };
-
-    // 1) Önceki ziyaretten kalan veriyi anında göster (varsa) → menü
-    //    bekletmeden açılır.
-    const cached = readMenuCache();
-    if (cached) {
-      setCategories(cached.categories);
-      setProducts(cached.products);
-      setSelectedCategory((prev) => pickValidCategory(cached.categories, prev));
-      setLoading(false);
+  // Önbellekteki menü hemen görünür, tazesi arkadan gelir.
+  const load = useCallback(async () => {
+    setFailed(false);
+    try {
+      const [categories, products] = await Promise.all([
+        fetchCategories(),
+        fetchProducts(),
+      ]);
+      setData({ categories, products });
+      writeMenuCache({ categories, products });
+    } catch {
+      setFailed(true);
     }
-
-    // 2) Her durumda taze veriyi arka planda çek; ekranı ve cache'i güncelle.
-    const loadData = async () => {
-      try {
-        const [fetchedCategories, fetchedProducts] = await Promise.all([
-          fetchCategories(),
-          fetchProducts(),
-        ]);
-        setCategories(fetchedCategories);
-        setProducts(fetchedProducts);
-        writeMenuCache({
-          categories: fetchedCategories,
-          products: fetchedProducts,
-        });
-
-        // Taze veri otorite: seçimi doğrula, geçersizse kendini onar.
-        setSelectedCategory((prev) =>
-          pickValidCategory(fetchedCategories, prev)
-        );
-      } catch {
-        // Cache'ten gösterebildiysek sessiz kal; yoksa kullanıcıyı bilgilendir.
-        if (!cached)
-          toast.error(translations.menu_load_error[selectedLanguage]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadData();
-    // Veri dilden bağımsızdır; yalnızca bir kez çekilir. Dil değiştiğinde
-    // yeniden çekmeye gerek yok — render sırasında doğru dil alanı seçiliyor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Dil değişince localStorage'a yaz
   useEffect(() => {
-    localStorage.setItem("selectedLanguage", selectedLanguage);
-  }, [selectedLanguage]);
+    load();
+  }, [load]);
 
-  // Kategori değişince localStorage'a yaz
-  useEffect(() => {
-    if (selectedCategory) {
-      localStorage.setItem("selectedCategory", selectedCategory);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.lang = language;
+    root.dir = language === "ar" ? "rtl" : "ltr";
+    document.title = translations.page_title[language];
+    try {
+      localStorage.setItem(LANGUAGE_KEY, language);
+    } catch {
+      // depolama kapalı → seçim bu ziyaretle sınırlı kalır
     }
-  }, [selectedCategory]);
+    return () => {
+      // Panel her zaman Türkçe ve soldan sağa.
+      root.lang = "tr";
+      root.dir = "ltr";
+    };
+  }, [language]);
 
-  // Not: Promo modalı yalnızca ilk açılışta gösterilir (promoOpen başlangıçta
-  // true). Dil değişince modal içeriği zaten otomatik güncellenir; kapatıldıktan
-  // sonra dil değiştirince tekrar açılmaz (eskiden rahatsız edici şekilde açılıyordu).
+  const sections = useMemo(
+    () => (data ? buildSections(data.categories, data.products) : []),
+    [data]
+  );
+  const newProducts = useMemo(() => findNewProducts(sections), [sections]);
+  const newIds = useMemo(
+    () => new Set(newProducts.map((p) => p.id)),
+    [newProducts]
+  );
+  const searching = query.trim() !== "";
+  const results = useMemo(
+    () => searchSections(sections, query),
+    [sections, query]
+  );
 
-  const filteredProducts = selectedCategory
-    ? products.filter(
-        (product) =>
-          product.category_id === selectedCategory &&
-          (product.is_active ?? true)
+  // Kaydırdıkça bulunulan kategoriyi izle.
+  useEffect(() => {
+    if (searching || sections.length === 0) {
+      setActiveId(null);
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const line = (barRef.current?.offsetHeight ?? 0) + 24;
+      let current: string | null = null;
+      for (const { category } of sections) {
+        const heading = document.getElementById(headingId(category.id));
+        if (heading && heading.getBoundingClientRect().top <= line)
+          current = category.id;
+      }
+      // Son bölüm ekranı doldurmasa da sayfa sonunda işaretlensin.
+      if (
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= root.scrollHeight - 2
       )
-    : products.filter((product) => product.is_active ?? true);
+        current = sections[sections.length - 1].category.id;
+      setActiveId(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [sections, searching]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#1a1f35] via-[#2a2339] to-[#451a2b] p-6 space-y-8">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-[#2a304d]/50 rounded w-32"></div>
-          <div className="h-12 bg-[#2a304d]/50 rounded-full"></div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-64 bg-[#2a304d]/50 rounded-2xl"></div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Doğrudan atlar: 170 ürün boyunca kaydırma animasyonu hem yavaş olur hem
+  // aradaki bütün görselleri indirtir.
+  const goToCategory = (categoryId: string) => {
+    flushSync(() => {
+      setIndexOpen(false);
+      setQuery("");
+    });
+    const heading = document.getElementById(headingId(categoryId));
+    heading?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
+  };
+
+  const changeQuery = (value: string) => {
+    const wasSearching = searching;
+    flushSync(() => setQuery(value));
+    if (wasSearching !== (value.trim() !== ""))
+      menuRef.current?.scrollIntoView({ block: "start" });
+  };
+
+  const openProduct = (product: Product) =>
+    navigate(`?${PRODUCT_PARAM}=${encodeURIComponent(product.id)}`, {
+      state: { fromMenu: true },
+    });
+  const closeProduct = () => {
+    if (location.state?.fromMenu) navigate(-1);
+    else navigate(location.pathname, { replace: true });
+  };
+
+  const openId = searchParams.get(PRODUCT_PARAM);
+  const openSection = openId
+    ? sections.find((s) => s.products.some((p) => p.id === openId))
+    : undefined;
+  const openedProduct = openSection?.products.find((p) => p.id === openId);
+
+  const listClass = "grid lg:grid-cols-2 lg:gap-x-10";
 
   return (
-    <div className="min-h-screen flex flex-col items-center relative overflow-hidden">
-      {/* Promo Modal */}
-      <PromoModal
-        open={promoOpen}
-        onClose={() => setPromoOpen(false)}
-        title={promoContent.title}
-        subtitle={promoContent.subtitle}
-        badge={promoContent.badge}
-        items={promoContent.items}
-        actionLabel={promoContent.actionLabel}
-        isRTL={selectedLanguage === "ar"}
-        closeLabel={translations.close_button[selectedLanguage]}
-        onAction={() => {
-          // Waffle & Krepler kategorisini 3 dilde de ara. Bulunamazsa bile
-          // modal HER ZAMAN kapanır (buton asla "ölü" görünmez).
-          const matches = (name?: string | null) => {
-            const v = (name || "").toLowerCase();
-            return v.includes("waffle") || v.includes("وافل");
-          };
-          const waffleCat = categories.find(
-            (cat) =>
-              matches(cat.name_tr) ||
-              matches(cat.name_en) ||
-              matches(cat.name_ar)
-          );
-          setPromoOpen(false);
-          if (waffleCat) setSelectedCategory(waffleCat.id);
-        }}
-      />
-      {/* Background Image */}
+    <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
+      <a href="#menu" className="skip-link">
+        {translations.skip_to_menu[language]}
+      </a>
+      <MenuHeader language={language} onLanguageChange={setLanguage} />
+
       <div
-        className="absolute inset-0 z-0 min-h-full w-full bg-repeat-y bg-[length:100%_auto] sm:bg-cover bg-top"
-        style={{
-          backgroundImage: `url(${BACKGROUND_URL})`,
-          minHeight: "100%",
-          height: "auto",
-        }}
+        ref={barRef}
+        className="sticky top-0 z-20 border-b border-line bg-mist"
       >
-        <div className="absolute inset-0 min-h-full bg-black/10 h-full" />
-      </div>
-
-      {/* Content Container */}
-      <div className="relative w-full min-h-screen flex flex-col items-center z-10 px-2 sm:px-4">
-        {/* Header Section */}
-        <div className="relative w-full flex flex-col items-center pt-4 sm:pt-8 pb-4">
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-br from-[#f7e7d3]/5 to-[#4fa3e3]/5 rounded-full blur-xl" />
-            <img
-              src={logo}
-              alt="Zeyrek Cafe Logo"
-              className="w-24 h-24 sm:w-32 sm:h-32 md:w-44 md:h-44 object-contain drop-shadow-2xl relative"
-              style={{ maxWidth: "100%" }}
-            />
-          </div>
-          <p className="font-display text-base sm:text-lg md:text-xl font-semibold text-cream mb-2 text-center mt-4 sm:mt-6 max-w-md mx-auto leading-relaxed tracking-wide drop-shadow-lg">
-            {translations.tagline[selectedLanguage]}
-          </p>
-        </div>
-        {/* Animasyonlu dil başlığı - dil seçicinin hemen üstünde */}
-        <div
-          className={`mb-1 h-6 flex items-center justify-center w-full transition-opacity duration-700 ease-in-out ${
-            fade ? "opacity-100" : "opacity-0"
-          }`}
-          dir={languagePrompts[promptIndex].lang === "ar" ? "rtl" : "ltr"}
-          aria-live="polite"
-        >
-          <span
-            className="text-base font-normal text-[#f7e7d3] drop-shadow-sm tracking-wide select-none"
-            style={{
-              letterSpacing:
-                languagePrompts[promptIndex].lang === "ar" ? 0 : undefined,
-            }}
-          >
-            {languagePrompts[promptIndex].text}
-          </span>
-        </div>
-
-        {/* Menu Section */}
-        <div className="relative w-full max-w-2xl mx-auto px-0 sm:px-4 pb-8 sm:pb-12">
-          {/* Menu Header */}
-          <div className="flex flex-col sm:flex-row items-center sm:justify-end gap-2 sm:gap-4 mb-4 sm:mb-8">
-            <LanguageSelector
-              selectedLanguage={selectedLanguage}
-              onLanguageChange={setSelectedLanguage}
-            />
-          </div>
-
-          {/* Categories and Products */}
-          <div className="space-y-4 sm:space-y-8">
-            <div className="bg-gradient-to-br from-[#2a4c7d]/20 to-[#2a4c7d]/10 backdrop-blur-[2px] rounded-xl sm:rounded-2xl p-1 sm:p-1.5 shadow-lg border border-white/10 overflow-hidden mx-1 sm:mx-0">
-              <CategoryList
-                categories={categories}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-                selectedLanguage={selectedLanguage}
-                variant="horizontal"
-                showEditLabel={false}
+        <div className="mx-auto max-w-6xl">
+          <div className="flex gap-2 px-4 pt-2 lg:max-w-[720px] lg:py-3 lg:ps-[280px]">
+            <div role="search" className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute start-3 top-3 h-5 w-5 text-moss"
+                aria-hidden="true"
               />
+              <input
+                ref={searchRef}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                value={query}
+                onChange={(e) => changeQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") changeQuery("");
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                aria-label={translations.search_label[language]}
+                placeholder={translations.search_label[language]}
+                className={clsx(
+                  "h-11 w-full rounded-md border border-reed bg-white ps-10 text-lg text-ink placeholder:text-moss",
+                  query ? "pe-11" : "pe-2"
+                )}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    changeQuery("");
+                    searchRef.current?.focus();
+                  }}
+                  aria-label={translations.search_clear[language]}
+                  className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center text-ink"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
             </div>
-            {/* Kategori kaydırma animasyonlu başlık - ALTTA */}
-            <div
-              className={`mt-1 h-6 flex items-center justify-center w-full transition-opacity duration-700 ease-in-out ${
-                catFade ? "opacity-100" : "opacity-0"
-              }`}
-              aria-live="polite"
+            <button
+              type="button"
+              onClick={() => setIndexOpen(true)}
+              disabled={sections.length === 0}
+              aria-haspopup="dialog"
+              className="flex h-11 shrink-0 items-center gap-2 rounded-md border border-reed bg-white px-3 text-lg font-medium lg:hidden"
             >
-              <span className="text-base font-normal text-[#f7e7d3] drop-shadow-sm tracking-wide select-none ml-2">
-                {categoryPrompts[catPromptIndex].text}
-              </span>
-              <span className="text-[#f7e7d3] text-lg select-none">
-                &#8594;
-              </span>
-            </div>
-
-            <div className="relative px-1 sm:px-0">
-              {/* Boş durum mesajı tek yerden gelir: ProductList kendi boş-durum
-                  kartını gösterir (önceden burada da gösterilip mesaj iki kez
-                  çıkıyordu). */}
-              <ProductList
-                products={filteredProducts}
-                selectedLanguage={selectedLanguage}
+              <LayoutList className="h-5 w-5" aria-hidden="true" />
+              {translations.categories_label[language]}
+            </button>
+          </div>
+          <div className="min-h-[44px] lg:hidden">
+            {sections.length > 0 && (
+              <CategoryTabs
+                sections={sections}
+                activeId={activeId}
+                language={language}
+                onSelect={goToCategory}
               />
-            </div>
+            )}
           </div>
         </div>
       </div>
+
+      <div className="mx-auto flex max-w-6xl gap-10 px-4">
+        {sections.length > 0 && (
+          <nav
+            aria-label={translations.categories_label[language]}
+            className="sticky top-[69px] hidden max-h-[calc(100vh-69px)] w-56 shrink-0 self-start overflow-y-auto py-5 lg:block"
+          >
+            <CategoryIndex
+              sections={sections}
+              activeId={activeId}
+              language={language}
+              onSelect={goToCategory}
+            />
+          </nav>
+        )}
+
+        <main
+          id="menu"
+          ref={menuRef}
+          tabIndex={-1}
+          className="jump-target min-w-0 flex-1 pb-16 outline-none"
+        >
+          <p role="status" className={searching ? "pt-5 text-moss" : "sr-only"}>
+            {searching &&
+              results.length > 0 &&
+              translations.search_count[language].replace(
+                "{count}",
+                results.length.toLocaleString(
+                  language === "ar" ? "ar-EG" : language
+                )
+              )}
+          </p>
+
+          {!data && !failed && <MenuSkeleton language={language} />}
+
+          {!data && failed && (
+            <div className="py-16 text-center">
+              <p role="alert" className="text-lg">
+                {translations.menu_load_error[language]}
+              </p>
+              <button
+                type="button"
+                onClick={load}
+                className="mt-4 h-12 rounded-md bg-spruce px-6 text-lg font-extrabold text-cream"
+              >
+                {translations.retry[language]}
+              </button>
+            </div>
+          )}
+
+          {data && sections.length === 0 && (
+            <p className="py-16 text-center text-lg">
+              {translations.menu_empty[language]}
+            </p>
+          )}
+
+          {searching && results.length > 0 && (
+            <ul className={listClass}>
+              {results.map(({ product, category }) => (
+                <ProductRow
+                  key={product.id}
+                  product={product}
+                  language={language}
+                  isNew={newIds.has(product.id)}
+                  reserveImage
+                  categoryName={localName(category, language)}
+                  onOpen={openProduct}
+                />
+              ))}
+            </ul>
+          )}
+
+          {data && searching && results.length === 0 && (
+            <div role="status" className="py-12">
+              <p className="text-xl font-extrabold [overflow-wrap:anywhere]">
+                {translations.search_empty[language].replace("{query}", () =>
+                  query.trim()
+                )}
+              </p>
+              <p className="mt-1 text-lg text-moss">
+                {translations.search_empty_hint[language]}
+              </p>
+            </div>
+          )}
+
+          {!searching && newProducts.length > 0 && (
+            <section aria-labelledby="yeni-gelenler" className="pt-6">
+              <h2 id="yeni-gelenler" className="text-2xl font-extrabold">
+                {translations.new_items[language]}
+              </h2>
+              <ul className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-3">
+                {newProducts.map((product) => (
+                  <li key={product.id}>
+                    <button
+                      type="button"
+                      onClick={() => openProduct(product)}
+                      className="flex w-full flex-col text-start"
+                    >
+                      {product.image_url && (
+                        <ProductImage
+                          url={product.image_url}
+                          alt=""
+                          widths={[240, 400, 600]}
+                          sizes="(min-width: 1024px) 280px, 50vw"
+                          eager
+                          className="mb-2 w-full rounded-md"
+                        />
+                      )}
+                      <span className="text-lg font-medium leading-snug">
+                        {localName(product, language)}
+                      </span>
+                      <span className="price text-xl font-extrabold">
+                        {formatPrice(product.price, language)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {!searching &&
+            sections.map(({ category, products }) => (
+              <section
+                key={category.id}
+                aria-labelledby={headingId(category.id)}
+                className="pt-8"
+              >
+                <h2
+                  id={headingId(category.id)}
+                  tabIndex={-1}
+                  className="jump-target border-b-2 border-spruce pb-2 text-2xl font-extrabold leading-tight outline-none"
+                >
+                  {localName(category, language)}
+                </h2>
+                <ul className={listClass}>
+                  {products.map((product) => (
+                    <ProductRow
+                      key={product.id}
+                      product={product}
+                      language={language}
+                      isNew={newIds.has(product.id)}
+                      reserveImage={products.some((p) => p.image_url)}
+                      onOpen={openProduct}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </main>
+      </div>
+
+      {indexOpen && (
+        <Sheet
+          label={translations.categories_label[language]}
+          closeLabel={translations.close_button[language]}
+          onClose={() => setIndexOpen(false)}
+        >
+          <div className="px-4 pb-8 pt-5">
+            <h2 className="pe-14 text-2xl font-extrabold">
+              {translations.categories_label[language]}
+            </h2>
+            <CategoryIndex
+              sections={sections}
+              activeId={activeId}
+              language={language}
+              onSelect={goToCategory}
+              className="mt-5 grid grid-cols-2 gap-x-2"
+            />
+          </div>
+        </Sheet>
+      )}
+
+      {openedProduct && openSection && (
+        <ProductSheet
+          key={openedProduct.id}
+          product={openedProduct}
+          categoryName={localName(openSection.category, language)}
+          language={language}
+          onClose={closeProduct}
+        />
+      )}
+    </div>
+  );
+}
+
+function MenuSkeleton({ language }: { language: Language }) {
+  return (
+    <div role="status" className="pt-8">
+      <span className="sr-only">{translations.menu_loading[language]}</span>
+      <div className="h-7 w-40 rounded bg-dew" />
+      {Array.from({ length: 7 }, (_, i) => (
+        <div
+          key={i}
+          className="flex items-center gap-3 border-b border-line py-2.5"
+        >
+          <div className="h-5 flex-1 rounded bg-dew" />
+          <div className="h-5 w-14 rounded bg-dew" />
+          <div className="aspect-[4/3] w-24 rounded-md bg-dew" />
+        </div>
+      ))}
     </div>
   );
 }

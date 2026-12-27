@@ -10,6 +10,7 @@ import {
   updateCategory,
   deleteCategory,
 } from "../lib/firebase-admin";
+import { ImagePrepareError } from "../lib/prepareUpload";
 import type { Category } from "../types/menu";
 
 const categorySchema = z.object({
@@ -108,9 +109,12 @@ export const CategoryForm: React.FC<CategoryFormProps> = ({
     } catch (error) {
       setUploading(false);
       console.error("Kategori ekleme/güncelleme hatası:", error);
-      toast.error("Kategori kaydedilirken bir hata oluştu", {
-        id: loadingToast,
-      });
+      toast.error(
+        error instanceof ImagePrepareError
+          ? error.message
+          : "Kategori kaydedilirken bir hata oluştu",
+        { id: loadingToast }
+      );
     }
   };
 

@@ -1,28 +1,88 @@
 {
-  "tagline": {
-    "tr": "Eşsiz lezzetlerin ve keyifli anların adresi",
-    "en": "Where unique flavors meet delightful moments",
-    "ar": "نكهات فريدة، ولحظات لا تُنسى"
-  },
-  "empty_state": {
-    "tr": "Bu kategoride henüz ürün bulunmamaktadır",
-    "en": "There are no products in this category yet",
-    "ar": "لا توجد منتجات ضمن هذه الفئة حالياً"
-  },
   "close_button": {
     "tr": "Kapat",
     "en": "Close",
     "ar": "إغلاق"
   },
-  "inactive_label": {
-    "tr": "Pasif",
-    "en": "Inactive",
-    "ar": "غير متوفر"
-  },
   "menu_load_error": {
-    "tr": "Menü yüklenirken bir hata oluştu",
-    "en": "An error occurred while loading the menu",
-    "ar": "حدث خطأ أثناء تحميل القائمة"
+    "tr": "Menü yüklenemedi. Bağlantınızı kontrol edin.",
+    "en": "The menu could not be loaded. Check your connection.",
+    "ar": "تعذّر تحميل القائمة. تحقّق من اتصالك."
+  },
+  "page_title": {
+    "tr": "Zeyrek Cafe — Menü",
+    "en": "Zeyrek Cafe — Menu",
+    "ar": "Zeyrek Cafe — القائمة"
+  },
+  "language_label": {
+    "tr": "Dil",
+    "en": "Language",
+    "ar": "اللغة"
+  },
+  "skip_to_menu": {
+    "tr": "Menüye geç",
+    "en": "Skip to menu",
+    "ar": "انتقل إلى القائمة"
+  },
+  "search_label": {
+    "tr": "Menüde ara",
+    "en": "Search the menu",
+    "ar": "ابحث في القائمة"
+  },
+  "search_clear": {
+    "tr": "Aramayı temizle",
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "search_count": {
+    "tr": "Sonuç: {count}",
+    "en": "Results: {count}",
+    "ar": "النتائج: {count}"
+  },
+  "search_empty": {
+    "tr": "“{query}” menüde yok",
+    "en": "“{query}” is not on the menu",
+    "ar": "«{query}» غير موجود في القائمة"
+  },
+  "search_empty_hint": {
+    "tr": "Başka bir kelime deneyin ya da kategorilere bakın.",
+    "en": "Try another word or look through the categories.",
+    "ar": "جرّب كلمة أخرى أو تصفّح الأقسام."
+  },
+  "categories_label": {
+    "tr": "Kategoriler",
+    "en": "Categories",
+    "ar": "الأقسام"
+  },
+  "new_items": {
+    "tr": "Yeni gelenler",
+    "en": "New on the menu",
+    "ar": "جديد في القائمة"
+  },
+  "new_badge": {
+    "tr": "Yeni",
+    "en": "New",
+    "ar": "جديد"
+  },
+  "turkish_name": {
+    "tr": "Türkçe adı",
+    "en": "Turkish name",
+    "ar": "الاسم بالتركية"
+  },
+  "menu_empty": {
+    "tr": "Menüde henüz ürün yok.",
+    "en": "There is nothing on the menu yet.",
+    "ar": "لا توجد منتجات في القائمة بعد."
+  },
+  "menu_loading": {
+    "tr": "Menü yükleniyor",
+    "en": "Loading the menu",
+    "ar": "جارٍ تحميل القائمة"
+  },
+  "retry": {
+    "tr": "Tekrar dene",
+    "en": "Try again",
+    "ar": "إعادة المحاولة"
   },
   "categories": {
     "gunun_corbasi": {

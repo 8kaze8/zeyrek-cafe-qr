@@ -26,7 +26,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-4">
       <div className="max-w-sm w-full space-y-8 bg-gray-800 p-8 rounded-xl">
         <div className="text-center">
           <Lock className="mx-auto h-12 w-12 text-red-500" />

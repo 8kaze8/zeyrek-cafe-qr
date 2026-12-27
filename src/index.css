@@ -2,42 +2,166 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Yazı tipleri yerelden gelir. Arapça dosyası yalnızca Arapça harf görünce iner. */
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/alegreya-sans-latin-500-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E,
+    U+2022, U+2026;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/alegreya-sans-latin-ext-500-normal.woff2")
+    format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+20BA;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url("./assets/fonts/alegreya-sans-latin-800-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E,
+    U+2022, U+2026;
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url("./assets/fonts/alegreya-sans-latin-ext-800-normal.woff2")
+    format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F, U+20BA;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-gray-900 text-white font-sans antialiased;
-    text-rendering: optimizeLegibility;
+    @apply bg-mist font-sans antialiased;
+  }
+}
+
+@layer components {
+  .menu :focus-visible {
+    outline: 3px solid theme("colors.lake");
+    outline-offset: 2px;
+  }
+  .menu header :focus-visible {
+    outline-color: theme("colors.cream");
+    outline-offset: -4px;
+  }
+  /* Atlanan başlık odağı yalnızca ekran okuyucu ve klavye sırası içindir. */
+  .menu .jump-target:focus-visible {
+    outline: none;
   }
 
-  ::-webkit-scrollbar {
+  /* Yapışkan çubuğun altında kalmasın. */
+  .jump-target {
+    scroll-margin-top: 112px;
+  }
+  @screen lg {
+    .jump-target {
+      scroll-margin-top: 88px;
+    }
+  }
+
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed start-2 top-2 z-30 rounded-md bg-white px-4 py-3 text-lg font-extrabold text-ink;
+  }
+
+  /* Alegreya'nın varsayılan rakamları eski usul; menüde düz rakam okunur.
+     Tarayıcı düğmelerde bu ayarı sıfırladığı için ayrıca yazılır. */
+  .menu,
+  .menu button {
+    font-variant-numeric: lining-nums;
+  }
+  .price {
+    white-space: nowrap;
+  }
+
+  /* Trabzon keşanı: kırmızı zeminde siyah ve krem çözgü şeritleri. */
+  .kesan-band {
+    height: 10px;
+    background: repeating-linear-gradient(
+      90deg,
+      theme("colors.kesan") 0 34px,
+      theme("colors.cream") 34px 36px,
+      theme("colors.ink") 36px 42px,
+      theme("colors.cream") 42px 44px,
+      theme("colors.kesan") 44px 48px,
+      theme("colors.cream") 48px 50px,
+      theme("colors.ink") 50px 56px,
+      theme("colors.cream") 56px 58px
+    );
+  }
+
+  .sheet {
+    @apply m-0 mt-auto max-h-[88vh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-xl bg-mist p-0 text-ink;
+    max-height: 88dvh;
+  }
+  .sheet::backdrop {
+    background: rgb(20 43 38 / 0.6);
+  }
+  @screen sm {
+    .sheet {
+      @apply m-auto max-w-lg rounded-xl;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet {
+      animation: sheet-in 0.2s ease-out;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  /* Yönetim paneli koyu kalır. */
+  .panel ::-webkit-scrollbar {
     @apply w-2;
   }
-
-  ::-webkit-scrollbar-track {
+  .panel ::-webkit-scrollbar-track {
     @apply bg-gray-800;
   }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-gray-600 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-500;
+  .panel ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-600;
   }
 }
 
 @layer utilities {
-  /* Yatay kategori şeridindeki kaydırma çubuğunu gizler
-     (CategoryList bu sınıfı kullanıyor ama daha önce tanımlı değildi). */
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
   .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
     display: none;
   }
 }

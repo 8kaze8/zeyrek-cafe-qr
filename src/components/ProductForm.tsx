@@ -9,6 +9,7 @@ import {
   updateProduct,
   deleteProduct,
 } from "../lib/firebase-admin";
+import { ImagePrepareError } from "../lib/prepareUpload";
 import type { Category, Product } from "../types/menu";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 
@@ -173,9 +174,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         error
       );
       toast.error(
-        editMode
-          ? "Ürün güncellenirken bir hata oluştu"
-          : "Ürün eklenirken bir hata oluştu",
+        error instanceof ImagePrepareError
+          ? error.message
+          : editMode
+            ? "Ürün güncellenirken bir hata oluştu"
+            : "Ürün eklenirken bir hata oluştu",
         { id: loadingToast }
       );
     }

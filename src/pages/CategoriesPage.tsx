@@ -69,7 +69,6 @@ export function CategoriesPage() {
               onSelectCategory={handleEditCategory}
               selectedLanguage={selectedLanguage}
               showEditLabel={true}
-              variant="vertical"
               showDeleteButton={true}
             />
           )}

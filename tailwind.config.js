@@ -3,62 +3,44 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      // ── Marka renk tokenları ──────────────────────────────────────────
-      // Sezonluk tema değişikliği artık tek yerden yapılır. Bileşenlerde
-      // sabit hex yerine bu semantik isimleri kullanın (bg-brand, text-accent…).
+      // Menünün renkleri: Uzungöl (sis, ladin, göl), logo (krem) ve Trabzon
+      // keşanı (kırmızı). Metin/zemin çiftleri en az 4.5:1 karşıtlık verir.
       colors: {
-        brand: {
-          DEFAULT: "#2a4c7d",
-          dark: "#1a1f35",
-        },
+        mist: "#f5f7f5", // sayfa zemini
+        dew: "#e3e9e5", // görsel kutusu, iskelet
+        line: "#d3dcd6", // ince ayraç
+        reed: "#7b8c84", // form çerçevesi
+        moss: "#4c5f57", // ikincil metin
+        ink: "#15241f", // ana metin
+        spruce: "#1b3730",
+        valley: "#3a675b", // başlıktaki gökyüzü
+        lake: "#1c6474", // odak halkası
+        kesan: "#a3242b",
+        cream: "#f5e8da",
+        // Yönetim paneli
         accent: {
           DEFAULT: "#4fa3e3",
           dark: "#357ab8",
         },
-        cream: "#f7e7d3",
-        surface: {
-          DEFAULT: "#1a1f2e",
-          light: "#23283b",
-          dark: "#151923",
-        },
       },
       fontFamily: {
-        sans: [
-          "Inter",
+        menu: [
+          '"Alegreya Sans"',
+          "Vazirmatn",
           "system-ui",
           "-apple-system",
           "Segoe UI",
           "Roboto",
           "sans-serif",
         ],
-        display: ['"Playfair Display"', "Georgia", "serif"],
-      },
-      backdropBlur: {
-        xs: "2px",
       },
       animation: {
-        float: "float 15s ease-in-out infinite",
-        "float-delayed": "float-delayed 18s ease-in-out infinite",
         fadeIn: "fadeIn 0.3s ease-in-out",
-        // Kartların sıralı (stagger) giriş animasyonu için.
-        "fade-up": "fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both",
       },
       keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0) scale(1)" },
-          "50%": { transform: "translateY(-10px) scale(1.05)" },
-        },
-        "float-delayed": {
-          "0%, 100%": { transform: "translateY(0) scale(1.25)" },
-          "50%": { transform: "translateY(-15px) scale(1.3)" },
-        },
         fadeIn: {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(16px) scale(0.98)" },
-          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
       },
     },

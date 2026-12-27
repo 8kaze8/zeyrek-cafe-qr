@@ -36,7 +36,7 @@ export const Layout = ({ children }: LayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="panel min-h-screen bg-gray-900 text-white">
       {/* Mobile menu button */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-gray-800 px-4 py-3 flex items-center justify-between border-b border-gray-700">
         <button

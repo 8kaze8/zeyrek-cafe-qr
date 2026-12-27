@@ -12,6 +12,7 @@ import {
 import { db } from "./firebase";
 import type { Category, Product } from "../types/menu";
 import { storage } from "./firebase";
+import { prepareImageForUpload } from "./prepareUpload";
 import {
   ref as storageRef,
   uploadBytes,
@@ -179,7 +180,7 @@ export const deleteProduct = async (productId: string) => {
 };
 
 /**
- * Uploads an image file to Firebase Storage and returns the download URL.
+ * Shrinks an image to WebP, uploads it to Firebase Storage and returns the download URL.
  * @param file The image file to upload
  * @param folder The folder in storage (e.g., 'categories' or 'products')
  * @returns The download URL of the uploaded image
@@ -188,9 +189,10 @@ export const uploadImageAndGetUrl = async (
   file: File,
   folder: string
 ): Promise<string> => {
-  const fileName = `${folder}/${Date.now()}_${file.name}`;
+  const image = await prepareImageForUpload(file);
+  const fileName = `${folder}/${Date.now()}_${image.name}`;
   const imageRef = storageRef(storage, fileName);
-  await uploadBytes(imageRef, file);
+  await uploadBytes(imageRef, image, { contentType: image.type });
   return getDownloadURL(imageRef);
 };
 
