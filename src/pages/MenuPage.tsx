@@ -7,7 +7,6 @@ import type { Category, Product, Language } from "../types/menu";
 import toast from "react-hot-toast";
 import logo from "../assets/logo/zeyrek-cafe-logo.png";
 import translations from "../../translations.json";
-import { PromoModal } from "../components/PromoModal";
 import { readMenuCache, writeMenuCache } from "../lib/menuCache";
 import { optimizedImage } from "../lib/image";
 
@@ -55,7 +54,6 @@ export function MenuPage() {
     getInitialCategory()
   );
   const [loading, setLoading] = useState(true);
-  const [promoOpen, setPromoOpen] = useState(true);
 
   // Animasyonlu dil başlığı için
   const [promptIndex, setPromptIndex] = useState(0);
@@ -92,77 +90,6 @@ export function MenuPage() {
       if (catPromptTimeout.current) clearTimeout(catPromptTimeout.current);
     };
   }, [catPromptIndex]);
-
-  // Açılış popup'ı içeriği (3 dil). Yeni eklenen iki ürünü tanıtır.
-  const promoContent =
-    selectedLanguage === "en"
-      ? {
-          badge: "NEW",
-          title: "New Treats",
-          subtitle: "Two sweet new stars just joined our menu!",
-          actionLabel: "See on the menu",
-          items: [
-            {
-              name: "Chimney Roll",
-              price: "450 ₺",
-              description:
-                "Crispy chimney cake with chocolate, caramel, hazelnuts and fresh berries.",
-              imageUrl: "/roll.jpg",
-            },
-            {
-              name: "Bucket Bubble Waffle",
-              price: "550 ₺",
-              description:
-                "Bubble waffle in a bucket with cream, chocolate sauce, fresh fruit and nuts.",
-              imageUrl: "/kova-waffle.jpg",
-            },
-          ],
-        }
-      : selectedLanguage === "ar"
-        ? {
-            badge: "جديد",
-            title: "نكهات جديدة",
-            subtitle: "نجمتان حلوتان جديدتان في قائمتنا!",
-            actionLabel: "شاهد في القائمة",
-            items: [
-              {
-                name: "تشيمني رول",
-                price: "٤٥٠ ₺",
-                description:
-                  "كيك المدخنة المقرمش مع الشوكولاتة والكراميل والبندق والتوت الطازج.",
-                imageUrl: "/roll.jpg",
-              },
-              {
-                name: "وافل الفقاعات بالدلو",
-                price: "٥٥٠ ₺",
-                description:
-                  "وافل الفقاعات في دلو مع الكريمة وصوص الشوكولاتة والفواكه والمكسرات.",
-                imageUrl: "/kova-waffle.jpg",
-              },
-            ],
-          }
-        : {
-            badge: "YENİ",
-            title: "Yeni Lezzetler",
-            subtitle: "Menümüze katılan iki tatlı yeni yıldız!",
-            actionLabel: "Menüde Gör",
-            items: [
-              {
-                name: "Chimney Roll",
-                price: "450 ₺",
-                description:
-                  "Çıtır kütük pasta; çikolata, karamel, fındık ve taze meyvelerle.",
-                imageUrl: "/roll.jpg",
-              },
-              {
-                name: "Kova Waffle",
-                price: "550 ₺",
-                description:
-                  "Kovada baloncuk waffle; krema, çikolata sosu, taze meyve ve fındık.",
-                imageUrl: "/kova-waffle.jpg",
-              },
-            ],
-          };
 
   useEffect(() => {
     // Seçili kategoriyi gelen veriye göre doğrular. Mevcut seçim listede yoksa
@@ -231,10 +158,6 @@ export function MenuPage() {
     }
   }, [selectedCategory]);
 
-  // Not: Promo modalı yalnızca ilk açılışta gösterilir (promoOpen başlangıçta
-  // true). Dil değişince modal içeriği zaten otomatik güncellenir; kapatıldıktan
-  // sonra dil değiştirince tekrar açılmaz (eskiden rahatsız edici şekilde açılıyordu).
-
   const filteredProducts = selectedCategory
     ? products.filter(
         (product) =>
@@ -261,34 +184,6 @@ export function MenuPage() {
 
   return (
     <div className="min-h-screen flex flex-col items-center relative overflow-hidden">
-      {/* Promo Modal */}
-      <PromoModal
-        open={promoOpen}
-        onClose={() => setPromoOpen(false)}
-        title={promoContent.title}
-        subtitle={promoContent.subtitle}
-        badge={promoContent.badge}
-        items={promoContent.items}
-        actionLabel={promoContent.actionLabel}
-        isRTL={selectedLanguage === "ar"}
-        closeLabel={translations.close_button[selectedLanguage]}
-        onAction={() => {
-          // Waffle & Krepler kategorisini 3 dilde de ara. Bulunamazsa bile
-          // modal HER ZAMAN kapanır (buton asla "ölü" görünmez).
-          const matches = (name?: string | null) => {
-            const v = (name || "").toLowerCase();
-            return v.includes("waffle") || v.includes("وافل");
-          };
-          const waffleCat = categories.find(
-            (cat) =>
-              matches(cat.name_tr) ||
-              matches(cat.name_en) ||
-              matches(cat.name_ar)
-          );
-          setPromoOpen(false);
-          if (waffleCat) setSelectedCategory(waffleCat.id);
-        }}
-      />
       {/* Background Image */}
       <div
         className="absolute inset-0 z-0 min-h-full w-full bg-repeat-y bg-[length:100%_auto] sm:bg-cover bg-top"
