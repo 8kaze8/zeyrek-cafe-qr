@@ -65,7 +65,7 @@ export function ShutterWindow({
           sizes="(min-width: 1024px) 424px, (min-width: 640px) 576px, 100vw"
           priority={priority}
           onReady={() => setReady(true)}
-          className="h-full w-full"
+          className="erit h-full w-full"
         />
         <span className="kanat" />
         <span className="kanat kanat-sag" />

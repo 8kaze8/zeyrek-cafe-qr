@@ -104,6 +104,7 @@ kapalıysa ikram da kapalıdır.
 - Kategorinin büyük fotoğrafı ahşap penceredir. Fotoğraf inip pencere ekranın ortasına gelince kepenk bir kez açılır (0,7 sn, yalnız transform). Pencereye dokununca kepenk oynar; ayrıntıyı alttaki ad, fiyat ve "Ayrıntılar" açar.
 - Azaltılmış harekette kepenk açıktır. Fotoğraf açılmazsa pencerede bardak çizimi durur.
 - Bu zeminde fotoğraf brightness .94, saturate .94 ile kısılır.
+- Fotoğrafın kenarı ahşaba karışır (`.erit`): çerçeve, köşe ve gölge yok. Küçük fotoğrafta elips, pencerede ve ayrıntıda yalnız köşeye değen geniş elips; hepsinde kısa kenar geçişi. Pencerede geçiş açık kepengin iç kenarından başlar. Maske yazıya ve fiyata değmez.
 
 ## Hiza
 

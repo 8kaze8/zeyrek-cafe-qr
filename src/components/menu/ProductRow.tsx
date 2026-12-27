@@ -43,7 +43,7 @@ export const ProductRow = memo(function ProductRow({
             alt=""
             sizes="72px"
             priority={priority}
-            className="aspect-[4/3] w-[72px] shrink-0 rounded-md"
+            className="erit aspect-[4/3] w-[72px] shrink-0 rounded-md"
           />
         )}
         <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">

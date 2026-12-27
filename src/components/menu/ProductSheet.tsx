@@ -80,7 +80,7 @@ export function ProductSheet({
             alt={name}
             sizes="(min-width: 640px) 512px, 100vw"
             detail
-            className="aspect-square sm:aspect-[4/3]"
+            className="erit aspect-square sm:aspect-[4/3]"
           />
         )}
         <div className="sheet-ic">

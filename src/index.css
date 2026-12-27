@@ -273,12 +273,46 @@
     filter: brightness(0.94) saturate(0.94);
   }
 
+  /* Fotoğrafın kenarı ahşaba karışır: elips köşeleri, kısa kenar geçişi düz
+     çizgiyi siler. Maske yalnız fotoğraf kutusundadır, yazıya değmez. */
+  :root[data-kalandar] .erit {
+    --en: 10%;
+    --boy: 7%;
+    --elips: radial-gradient(ellipse 58% 60%, #000 62%, transparent 100%);
+    --yan: linear-gradient(
+      90deg,
+      transparent var(--ic, 0%),
+      #000 calc(var(--ic, 0%) + var(--en)),
+      #000 calc(100% - var(--ic, 0%) - var(--en)),
+      transparent calc(100% - var(--ic, 0%))
+    );
+    --dik: linear-gradient(
+      transparent,
+      #000 var(--boy),
+      #000 calc(100% - var(--boy)),
+      transparent
+    );
+    border-radius: 0;
+    -webkit-mask-image: var(--elips), var(--yan), var(--dik);
+    mask-image: var(--elips), var(--yan), var(--dik);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* Büyük boyda ürün tam görünsün: elips yalnız köşeye değer. */
+  :root[data-kalandar] :is(.pencere, .sicak) .erit {
+    --elips: radial-gradient(ellipse 68% 68%, #000 72%, transparent 100%);
+  }
+  /* Açık kepenk iki yanda bu kadar yer tutar. */
+  :root[data-kalandar] .pencere .erit {
+    --ic: 4%;
+  }
+
   /* Büyük fotoğrafın penceresi. Kepenk açık durur; kapalı hâli data-kapali verir. */
   .pencere {
     @apply relative block aspect-[4/3] w-full overflow-hidden;
     border: 10px solid;
     border-color: #8a5a37 #7d5030 #6b4327;
-    background: #24160e;
+    background: #2b1b12;
   }
   .pencere::after {
     content: "";
