@@ -20,7 +20,7 @@ Değerler `src/index.css` içinde, gündüz ve gece için ayrı. Metin/zemin en 
 | Ad            | Görev                                           |
 | ------------- | ----------------------------------------------- |
 | mist, surface | sayfa zemini; arama kutusu ve pencere           |
-| dew, line     | görsel kutusu ve üzerine gelme; ince ayraç      |
+| dew, line     | bekleyen kutu; ince ayraç ve dokunulan satır    |
 | ink, moss     | ana metin; ikincil metin                        |
 | reed          | arama kutusu ve düğme çerçevesi, metinde değil  |
 | spruce        | odak halkası, gündüz bölüm çizgisi              |
@@ -34,12 +34,21 @@ Gecede sıcak sarı yalnızca ışık, fiyat, seçili yer ve odaktır.
 
 - Rakkas: yalnızca mani ve kategori adı. Latin ve Arap harfleri aynı elden.
   "İ" yazı tipinde yoktu, kendi parçalarından eklendi.
-- Alegreya Sans, Arapçada Vazirmatn: geri kalan her şey, 500 ve 800.
-- Boylar: 32 kategori, 24 büyük kart ve detay, 18 ürün ve fiyat, 16 açıklama.
+- Alegreya Sans, Arapçada Vazirmatn: geri kalan her şey, 500. 800 yalnız fiyatta ve seçili
+  kategoride.
+- Dört boy: 32 kategori (dar telefonda 26'ya iner), 24 büyük kart ve pencere başlığı, 18 ürün,
+  fiyat ve düğme, 16 açıklama. Logo ve mani bunun dışındadır.
 
 ## Boşluk ve köşe
 
 - Boşluk 4 px'in katı. Köşe 6 px. Hap, gölge, bulanıklık, renk geçişi yok.
+
+## Düğme
+
+`src/index.css` içinde üç düğme vardır: `dugme-ana` (dolu; bir ekranda bir tane), `dugme`
+(çerçeveli, ikinci iş) ve `dugme-kare` (44 px simge). Dil seçici tektir ve her yerde aynıdır.
+Tıklanan satır `satir`, dizindeki satır `zemin` sınıfını alır: farede, klavye odağında ve
+basılıyken zemini değişir.
 
 ## Ürün kartı
 
@@ -58,7 +67,7 @@ Listede fotoğrafın 320 ya da 640 px boyu iner, ayrıntıda önce küçük boy 
 büyüğü üstüne gelir. Hazır boyların listesi `src/lib/gorsel-boylari.json`;
 `node scripts/gorsel-boylari.mjs <boyutlar.json>` ile yenilenir. Listede olmayan
 fotoğraf (panelden yeni yüklenen) aslıyla gösterilir. Fotoğraf inene kadar yeri
-düz dew rengidir. Ekrandan uzak kategoriler çizilmez; satır boyu değişirse
+düz dew rengidir; Kalandar'da dew ahşap tonudur. Ekrandan uzak kategoriler çizilmez; satır boyu değişirse
 MenuSections.tsx içindeki ROW_HEIGHT da değişir.
 
 Kalandar'da Kuymak ve Akçaabat Köfte kendi kategorilerinin başına geçer.
@@ -108,7 +117,7 @@ kapalıysa ikram da kapalıdır.
 
 ## Hiza
 
-Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar büyür. Ürün adı satır başına, fiyat satır sonuna dayanır; ikisi aynı taban çizgisindedir. Ahşap başlık kenardan 16px taşar, yazısı ve penceresi ortak kenarda kalır.
+Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar büyür. Ürün adı satır başına, fiyat satır sonuna dayanır; ikisi aynı taban çizgisindedir. Ahşap duvar (başlık, evin içi, dokunulan satırın zemini) bu kenardan her iki yana 16px taşar; yazı, pencere, dil seçici, arama ve fiyat ortak kenarda biter. 1280 px'te duvar 320-1216, içerik 336-1200.
 
 ## Soba
 
@@ -135,7 +144,8 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 
 - Sayfanın başında tek seçici: Türkçe, English, العربية. Sıra her dilde aynı.
   Seçili dil krem dolgu ve kalın yazıyla ayrılır. Bayrak yok.
-- Aramanın yanında ikinci dil düğmesi yoktur. Küçük düğme yalnız ürün ayrıntısındadır (TR, EN, ع).
+- Aramanın yanında dil düğmesi yoktur. Aşağıdayken aynı seçici Kategoriler penceresinin ve ürün
+  ayrıntısının sonundadır.
 - "Dili değiştir" görünmez; üç dilde yalnız ekran okuyucu etiketidir.
 - Dil değişince ekranın başındaki ürün, arama ve açık ayrıntı yerinde kalır.
 - Arapçada düzen sağdan başlar. Logo, fotoğraf ve sahne çizimi aynalanmaz;
@@ -156,3 +166,21 @@ Ortak kenar 16px (`.kenar`, `--sol`/`--sag`); çentikli telefonda çentik kadar 
 - Belirli ürünleri öne almak için `src/lib/torba.ts` içindeki
   `ONE_CIKAN_URUNLER`. Boşken öneri rastgeledir.
 - Kodu menünün sonuna yaklaşılınca iner. Hareket ekran dışında durur.
+
+## Unslop kontrol listesi
+
+Kaynak: @gkurttech, "How to unslop your UI", bölüm 1-3. Her değişiklikten sonra bakılır.
+
+- [ ] Yazı işe yarıyor mu? Sahnenin zaten anlattığını yazma.
+- [ ] Aynı işi yapan iki düğme yok.
+- [ ] Seçili öğenin yanında renkli çizgi yok; seçimi ev ve kalın yazı anlatır.
+- [ ] Fotoğraflı satırları boşluk ayırır. Çizgi yalnız fotoğrafsız listede.
+- [ ] En çok dört yazı boyu; 800 yalnız fiyatta ve seçili kategoride.
+- [ ] Kenarlar tek kurala uyuyor (bkz. Hiza).
+- [ ] Tıklanan her satır farede ve klavyede belli oluyor, dokunmatikte takılı kalmıyor.
+- [ ] Beklerken görünen kutu zemine uyuyor, içerik gelince hiçbir şey kaymıyor.
+- [ ] Düğme, köşe (6 px) ve fiyat biçimi her yerde aynı. Düğme yaptığı işi söylüyor.
+- [ ] Pencere üstüne pencere açılmıyor. Ekranda tek ana düğme var.
+- [ ] Son bakış: silince eksikliği hissedilmeyecek ne varsa sil.
+
+Mor, neon, parıltı ve süs geçişi yok. Soba ve pencere ışığı sahnenin parçasıdır, kalır.

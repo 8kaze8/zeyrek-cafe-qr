@@ -1,11 +1,9 @@
 import clsx from "clsx";
-import { Check, Languages } from "lucide-react";
 import type { Language } from "../../types/menu";
-import translations from "../../../translations.json";
 import { CHANGE_LANGUAGE, LANGUAGES } from "../../lib/languages";
-import { Sheet } from "./Sheet";
 
-/** Sayfanın başındaki üç parçalı seçici. Parçalar sağdan sola dilde de yer değiştirmez. */
+/** Tek dil seçici: sayfanın başında, Kategoriler penceresinde ve ürün
+ *  ayrıntısında aynıdır. Parçalar sağdan sola dilde de yer değiştirmez. */
 export function LanguagePicker({
   language,
   onChange,
@@ -28,92 +26,13 @@ export function LanguagePicker({
           aria-pressed={code === language}
           onClick={() => onChange(code)}
           className={clsx(
-            "min-h-[2.75rem] min-w-0 rounded-[4px] text-center text-base leading-normal lg:text-lg",
-            code === language
-              ? "bg-cream font-extrabold text-[#0e1b26]"
-              : "font-medium text-cream"
+            "min-h-[2.75rem] min-w-0 rounded-md text-center text-base leading-normal lg:text-lg",
+            code === language ? "bg-cream text-[#0e1b26]" : "text-cream"
           )}
         >
           {label}
         </button>
       ))}
     </div>
-  );
-}
-
-/** Dil penceresini açan küçük düğme: simge ve geçerli dil. */
-export function LanguageButton({
-  language,
-  onOpen,
-  className,
-}: {
-  language: Language;
-  onOpen: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      onClick={onOpen}
-      className={clsx(
-        "flex min-h-[2.75rem] min-w-[4rem] items-center justify-center gap-1.5 rounded-md border border-reed bg-surface px-2 text-base font-extrabold text-ink",
-        className
-      )}
-    >
-      <Languages className="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span className="sr-only">{CHANGE_LANGUAGE}: </span>
-      <span lang={language}>
-        {LANGUAGES.find(({ code }) => code === language)!.short}
-      </span>
-    </button>
-  );
-}
-
-export function LanguageSheet({
-  language,
-  onClose,
-  onChange,
-}: {
-  language: Language;
-  onClose: () => void;
-  onChange: (language: Language) => void;
-}) {
-  return (
-    <Sheet
-      label={CHANGE_LANGUAGE}
-      closeLabel={translations.close_button[language]}
-      onClose={onClose}
-    >
-      <div className="sheet-ic">
-        <ul>
-          {LANGUAGES.map(({ code, label }) => (
-            <li key={code} className="border-line [&+&]:border-t">
-              <button
-                type="button"
-                lang={code}
-                aria-pressed={code === language}
-                onClick={() => onChange(code)}
-                className={clsx(
-                  "flex min-h-[4rem] w-full items-center justify-between gap-4 pe-14 text-start text-2xl",
-                  code === language
-                    ? "font-extrabold text-fiyat"
-                    : "font-medium"
-                )}
-              >
-                {label}
-                {code === language && (
-                  <Check
-                    className="h-6 w-6"
-                    strokeWidth={3}
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Sheet>
   );
 }

@@ -178,15 +178,48 @@
     padding-bottom: calc(4.1rem + env(safe-area-inset-bottom));
   }
 
+  /* Üç düğme vardır: ekranın tek ana işi, ikinci iş, simge. */
+  .dugme-ana {
+    @apply min-h-[3rem] rounded-md bg-ink px-4 py-2 text-lg leading-tight text-mist;
+  }
+  .dugme {
+    @apply min-h-[3rem] rounded-md border border-reed bg-surface px-4 py-2 text-lg leading-tight text-ink;
+  }
+  .dugme-kare {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-reed bg-surface text-ink aria-disabled:opacity-50;
+  }
+
+  /* Dokunulan satır: zemini duvarın kenarına kadar değişir. */
+  .satir {
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  .menu :is(.satir, .zemin):focus-visible {
+    outline-offset: -3px;
+    @apply bg-line;
+  }
+  :is(.satir, .zemin):active {
+    @apply bg-line;
+  }
+  @media (hover: hover) {
+    :is(.satir, .zemin):hover {
+      @apply bg-line;
+    }
+  }
+
   .skip-link {
     @apply sr-only;
   }
   .skip-link:focus {
-    @apply not-sr-only fixed start-2 top-2 z-30 rounded-md bg-surface px-4 py-3 text-lg font-extrabold text-ink;
+    @apply not-sr-only fixed start-2 top-2 z-30 rounded-md bg-surface px-4 py-3 text-lg text-ink;
   }
 
   /* Alegreya'nın varsayılan rakamları eski usul; menüde düz rakam okunur.
      Tarayıcı düğmelerde bu ayarı sıfırladığı için ayrıca yazılır. */
+  .menu {
+    font-weight: 500;
+  }
   .menu,
   .menu button {
     font-variant-numeric: lining-nums;
@@ -213,10 +246,10 @@
   }
 
   /* Ekrandan uzak kategorinin ürünleri çizilmez, yeri satır sayısından bilinir:
-     kaydırma çubuğu ve kategoriye atlama şaşmaz. Yan pay odak çerçevesi için. */
+     kaydırma çubuğu ve kategoriye atlama şaşmaz. Yan pay satır zemini için. */
   .bolum-ic {
-    margin-inline: -8px;
-    padding-inline: 8px;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
     content-visibility: auto;
     contain-intrinsic-height: auto
       calc(var(--satir) * var(--boy) + var(--kart) * (75vw + 74px));
@@ -622,14 +655,6 @@
     }
     .kapi-isigi {
       animation: yan 0.4s var(--kapi) both;
-    }
-    .urun-karti img {
-      transition: transform 0.4s ease-out;
-    }
-    @media (hover: hover) {
-      .urun-karti:hover img {
-        transform: scale(1.03);
-      }
     }
 
     /* Dokunma tepkisi: basınca hemen iner, bırakınca yumuşak döner. */

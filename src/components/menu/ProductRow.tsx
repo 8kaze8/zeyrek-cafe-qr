@@ -28,14 +28,11 @@ export const ProductRow = memo(function ProductRow({
 }: ProductRowProps) {
   const description = product[`description_${language}`];
   return (
-    <li className="border-b border-line">
+    <li className={clsx(!photo && "border-b border-line")}>
       <button
         type="button"
         onClick={() => onOpen(product)}
-        className={clsx(
-          "flex min-h-[48px] w-full items-center gap-3 text-start hover:bg-dew/60",
-          photo ? "py-[9px]" : "py-3"
-        )}
+        className="satir flex min-h-[48px] items-center gap-3 py-3 text-start"
       >
         {photo && (
           <ProductImage
@@ -48,7 +45,7 @@ export const ProductRow = memo(function ProductRow({
         )}
         <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
           <span className="min-w-0">
-            <span className="block text-lg font-medium leading-snug text-ink [overflow-wrap:anywhere]">
+            <span className="block text-lg leading-snug text-ink [overflow-wrap:anywhere]">
               {localName(product, language)}
             </span>
             {description && (

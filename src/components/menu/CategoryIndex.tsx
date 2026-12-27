@@ -32,11 +32,8 @@ export function CategoryIndex({
               aria-current={active ? "true" : undefined}
               onClick={() => onSelect(category.id)}
               className={clsx(
-                "flex min-h-[44px] w-full items-center gap-2 border-s-[3px] py-1 text-start text-lg leading-tight hover:text-ink",
-                kalandar ? "px-1" : "px-3",
-                active
-                  ? "border-burada font-extrabold text-ink"
-                  : "border-transparent font-medium text-moss"
+                "zemin flex min-h-[44px] w-full items-center gap-2 rounded-md px-2 py-1 text-start text-lg leading-tight",
+                active ? "font-extrabold text-ink" : "text-moss"
               )}
             >
               {kalandar && (

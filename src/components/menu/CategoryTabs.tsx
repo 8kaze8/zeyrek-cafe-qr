@@ -77,9 +77,9 @@ export function CategoryTabs({
                   kalandar
                     ? "flex min-h-[66px] min-w-[84px] flex-col items-center justify-end leading-[1.7]"
                     : "h-11",
-                  active
-                    ? "border-burada font-extrabold text-ink"
-                    : "border-transparent font-medium text-moss"
+                  active ? "font-extrabold text-ink" : "text-moss",
+                  // Kalandar'da seçimi yanan ev ve önündeki Karakonçilo anlatır.
+                  active && !kalandar ? "border-burada" : "border-transparent"
                 )}
               >
                 {kalandar && (

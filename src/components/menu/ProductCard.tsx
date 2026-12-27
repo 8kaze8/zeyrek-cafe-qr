@@ -51,7 +51,7 @@ export const ProductCard = memo(function ProductCard({
       <button
         type="button"
         onClick={() => onOpen(product)}
-        className="urun-karti block w-full py-2 text-start"
+        className="satir block py-2 text-start"
       >
         {!kalandar && (
           <ProductImage
@@ -62,11 +62,11 @@ export const ProductCard = memo(function ProductCard({
             className="mb-2 aspect-[4/3] w-full rounded-md"
           />
         )}
-        <span className="flex items-baseline justify-between gap-x-3 text-2xl font-extrabold leading-snug">
+        <span className="flex items-baseline justify-between gap-x-3 text-2xl leading-snug">
           <span className="min-w-0 text-ink [overflow-wrap:anywhere]">
             {name}
           </span>
-          <span className="price shrink-0 text-fiyat">
+          <span className="price shrink-0 font-extrabold text-fiyat">
             {formatPrice(product.price, language)}
           </span>
         </span>

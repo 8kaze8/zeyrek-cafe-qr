@@ -5,7 +5,7 @@ import { formatPrice } from "../../lib/format";
 import { localName } from "../../lib/menu";
 import { nudge } from "../../lib/motion";
 import { ProductImage } from "./ProductImage";
-import { LanguageButton } from "./LanguagePicker";
+import { LanguagePicker } from "./LanguagePicker";
 import { Sheet } from "./Sheet";
 import { AddToWaiterList } from "./WaiterList";
 
@@ -16,7 +16,7 @@ interface ProductSheetProps {
   siblings: Product[];
   onShow: (product: Product) => void;
   onClose: () => void;
-  onLanguage: () => void;
+  onLanguage: (language: Language) => void;
   onWaiter: () => void;
 }
 
@@ -88,19 +88,13 @@ export function ProductSheet({
             className={
               product.image_url
                 ? "text-moss"
-                : "min-h-[2.75rem] pe-32 text-moss"
+                : "min-h-[2.75rem] pe-14 text-moss"
             }
           >
             {categoryName}
           </p>
           <div className="mt-1 flex items-baseline justify-between gap-4">
-            <h2
-              className={
-                product.image_url
-                  ? "min-w-0 text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]"
-                  : "min-w-0 text-2xl font-extrabold leading-tight [overflow-wrap:anywhere]"
-              }
-            >
+            <h2 className="min-w-0 text-2xl leading-tight [overflow-wrap:anywhere]">
               {name}
             </h2>
             <p className="price shrink-0 text-2xl font-extrabold text-fiyat">
@@ -114,9 +108,9 @@ export function ProductSheet({
           )}
           {/* Yabancı misafir siparişi verirken garsona Türkçe adı gösterebilsin. */}
           {language !== "tr" && name !== product.name_tr && (
-            <p className="mt-4 border-t border-line pt-3 text-moss">
+            <p className="mt-3 text-moss">
               {translations.turkish_name[language]}:{" "}
-              <bdi lang="tr" className="font-extrabold text-ink">
+              <bdi lang="tr" className="text-ink">
                 {product.name_tr}
               </bdi>
             </p>
@@ -128,7 +122,7 @@ export function ProductSheet({
             onOpen={onWaiter}
           />
           {siblings.length > 1 && (
-            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-3">
+            <div className="mt-6 grid grid-cols-2 gap-4">
               {(
                 [
                   [prev, translations.prev_product],
@@ -141,29 +135,27 @@ export function ProductSheet({
                   aria-disabled={!p}
                   onClick={() => p && onShow(p)}
                   className={
-                    "flex min-h-[3.5rem] min-w-0 flex-col text-base leading-snug " +
+                    "zemin -mx-2 flex min-h-[3.5rem] min-w-0 flex-col rounded-md px-2 py-1 text-base leading-snug " +
                     (n ? "items-end text-end" : "items-start text-start") +
                     (p ? "" : " invisible")
                   }
                 >
                   <span className="block text-moss">{label[language]}</span>
-                  <span className="block font-extrabold [overflow-wrap:anywhere]">
+                  <span className="block [overflow-wrap:anywhere]">
                     {p && localName(p, language)}
                   </span>
                 </button>
               ))}
             </div>
           )}
+          <div className="mt-6 flex">
+            <LanguagePicker language={language} onChange={onLanguage} />
+          </div>
         </div>
         <p role="status" className="sr-only">
           {name}, {formatPrice(product.price, language)}
         </p>
       </div>
-      <LanguageButton
-        language={language}
-        onOpen={onLanguage}
-        className="absolute end-[4.25rem] top-4"
-      />
     </Sheet>
   );
 }

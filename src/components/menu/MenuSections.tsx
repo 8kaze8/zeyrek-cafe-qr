@@ -8,8 +8,8 @@ import { ProductRow } from "./ProductRow";
 
 /** Geniş ekranda büyük görselin yanına sığan satır sayısı. */
 const BESIDE_LEAD = 5;
-/** Satır boyu (px): fotoğraf, iç boşluk ve çizgi. */
-const ROW_HEIGHT = 73;
+/** Satır boyu (px): fotoğraf ve iç boşluk; fotoğrafsızda ad, iç boşluk ve çizgi. */
+const ROW_HEIGHT = 78;
 const PLAIN_ROW_HEIGHT = 50;
 /** İlk kategoride açılışta görünen satır sayısı. */
 const FIRST_ROWS = 2;

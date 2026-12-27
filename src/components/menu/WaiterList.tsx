@@ -12,10 +12,6 @@ import {
 import { Sheet } from "./Sheet";
 
 const text = translations.waiter;
-const STEP =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-reed text-ink aria-disabled:opacity-50";
-const FILLED =
-  "min-h-[3rem] rounded-md bg-cream px-4 py-2 text-lg font-extrabold leading-tight text-[#0e1b26]";
 
 const number = (value: number, language: Language) =>
   value.toLocaleString(language === "ar" ? "ar-EG" : language);
@@ -51,7 +47,7 @@ function Counter({
   return (
     <div ref={ref} className="flex items-center gap-2">
       {count === 0 ? (
-        <button type="button" onClick={() => change(1)} className={FILLED}>
+        <button type="button" onClick={() => change(1)} className="dugme-ana">
           {text.add[language]}
         </button>
       ) : (
@@ -60,15 +56,12 @@ function Counter({
             type="button"
             aria-label={`${text.less[language]}: ${name}`}
             onClick={() => change(count - 1)}
-            className={STEP}
+            className="dugme-kare"
           >
             <Minus className="h-5 w-5" aria-hidden="true" />
           </button>
           {showCount && (
-            <span
-              role="status"
-              className="min-w-[2rem] text-center text-xl font-extrabold"
-            >
+            <span role="status" className="min-w-[2rem] text-center text-lg">
               {number(count, language)}
             </span>
           )}
@@ -77,7 +70,7 @@ function Counter({
             aria-label={`${text.more[language]}: ${name}`}
             aria-disabled={count >= MAX_COUNT}
             onClick={() => change(count + 1)}
-            className={STEP}
+            className="dugme-kare"
           >
             <Plus className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -102,7 +95,7 @@ export function AddToWaiterList({
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
       <Counter product={product} count={count} language={language} showCount />
       {count > 0 && (
-        <button type="button" onClick={onOpen} className={FILLED}>
+        <button type="button" onClick={onOpen} className="dugme-ana">
           {text.show[language]}
         </button>
       )}
@@ -126,7 +119,7 @@ export function WaiterBar({
         type="button"
         aria-haspopup="dialog"
         onClick={onOpen}
-        className={`${FILLED} mx-auto block w-full max-w-md`}
+        className="dugme-ana mx-auto block w-full max-w-md"
       >
         {text.show[language]} ({number(count, language)})
       </button>
@@ -151,9 +144,7 @@ export function WaiterSheet({
       onClose={onClose}
     >
       <div className="sheet-ic">
-        <h2 className="pe-14 text-2xl font-extrabold leading-tight">
-          {text.show[language]}
-        </h2>
+        <h2 className="pe-14 text-2xl leading-tight">{text.show[language]}</h2>
         <p className="mt-2 pe-14 text-base leading-relaxed text-ink">
           {text.note[language]}
         </p>
@@ -165,9 +156,9 @@ export function WaiterSheet({
                 <p
                   lang="tr"
                   dir="ltr"
-                  className="flex gap-3 text-2xl font-extrabold leading-tight"
+                  className="flex gap-3 text-2xl leading-tight"
                 >
-                  <span className="shrink-0 text-fiyat">{count} ×</span>
+                  <span className="shrink-0">{count} ×</span>
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     {(product.name_tr ?? "").toLocaleUpperCase("tr")}
                   </span>
@@ -189,7 +180,7 @@ export function WaiterSheet({
         <button
           type="button"
           onClick={clearWaiterList}
-          className="mt-2 min-h-[3rem] w-full rounded-md border border-reed px-4 text-lg font-extrabold"
+          className="dugme mt-2 w-full"
         >
           {text.clear[language]}
         </button>

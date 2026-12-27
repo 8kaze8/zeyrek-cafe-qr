@@ -34,8 +34,7 @@ export function Sheet({
     root.style.overflow = "hidden";
     return () => {
       dialog.close();
-      // Ürün ayrıntısının üstünde açılan pencere kapanınca sayfa kilitli kalır.
-      if (!document.querySelector("dialog[open]")) root.style.overflow = "";
+      root.style.overflow = "";
     };
   }, []);
 
@@ -65,7 +64,7 @@ export function Sheet({
           onClick={onClose}
           data-kapat
           aria-label={closeLabel}
-          className="absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-md border border-reed bg-surface text-ink"
+          className="dugme-kare absolute end-4 top-4"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

@@ -18,7 +18,7 @@ import translations from "../../translations.json";
 import { CategoryIndex } from "../components/menu/CategoryIndex";
 import { WaiterBar, WaiterSheet } from "../components/menu/WaiterList";
 import { useWaiterList } from "../lib/waiterList";
-import { LanguageSheet } from "../components/menu/LanguagePicker";
+import { LanguagePicker } from "../components/menu/LanguagePicker";
 import { CategoryTabs } from "../components/menu/CategoryTabs";
 import { burn, nudge } from "../lib/motion";
 import { loadStep, menuFailed, menuReady } from "../lib/soba";
@@ -56,7 +56,7 @@ const KarakonciloIkram = lazy(() =>
 const LANGUAGE_KEY = "selectedLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
-type Panel = "dil" | "kategori" | "karakoncilo" | "garson";
+type Panel = "kategori" | "karakoncilo" | "garson";
 
 function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
@@ -90,7 +90,7 @@ export function MenuPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Dil ve kategori pencereleri geçmişte bir adımdır: telefonun geri tuşu önce
+  // Pencereler geçmişte bir adımdır: telefonun geri tuşu önce
   // pencereyi kapatır. Öbür kapatma yolları da aynı adımı geri alır.
   const panel: Panel | null = location.state?.panel ?? null;
   const leaving = useRef(false);
@@ -378,8 +378,6 @@ export function MenuPage() {
     : undefined;
   const openedProduct = openSection?.products.find((p) => p.id === openId);
 
-  // Uğranan evlerin ışığı yanar; ilk ev baştan yanıktır.
-
   return (
     <div className="menu min-h-screen bg-mist font-menu text-base text-ink">
       <a
@@ -457,7 +455,7 @@ export function MenuPage() {
               onClick={() => openPanel("kategori")}
               disabled={sections.length === 0}
               aria-haspopup="dialog"
-              className="flex min-w-[2.75rem] shrink-0 flex-col items-center justify-end border-b-[3px] border-b-transparent border-e border-e-line pe-3 ps-[var(--bas)] text-base font-medium leading-[1.7875]"
+              className="flex min-w-[2.75rem] shrink-0 flex-col items-center justify-end border-b-[3px] border-b-transparent border-e border-e-line pe-3 ps-[var(--bas)] text-base leading-[1.7875]"
             >
               <LayoutList className="my-[3px] h-6 w-6" aria-hidden="true" />
               {translations.categories_label[language]}
@@ -499,10 +497,14 @@ export function MenuPage() {
       )}
 
       <div className="kenar mx-auto flex max-w-6xl gap-8">
+        {/* Menü gelince içerik yana kaymasın. */}
+        {!data && !failed && (
+          <div className="-ms-2 hidden w-[232px] shrink-0 lg:block" />
+        )}
         {sections.length > 0 && (
           <nav
             aria-label={translations.categories_label[language]}
-            className="sticky top-[69px] hidden -ms-[7px] max-h-[calc(100vh-69px)] w-[231px] supports-[height:100dvh]:max-h-[calc(100dvh-69px)] shrink-0 self-start overflow-y-auto py-6 lg:block"
+            className="sticky top-[69px] hidden -ms-2 max-h-[calc(100vh-69px)] w-[232px] supports-[height:100dvh]:max-h-[calc(100dvh-69px)] shrink-0 self-start overflow-y-auto py-6 lg:block"
           >
             <CategoryIndex
               sections={sections}
@@ -531,18 +533,16 @@ export function MenuPage() {
               )}
           </p>
 
-          {!data && !failed && <MenuSkeleton language={language} />}
+          {!data && !failed && (
+            <MenuSkeleton language={language} kalandar={kalandar} />
+          )}
 
           {!data && failed && (
             <div className="py-16 text-center">
               <p role="alert" className="text-lg">
                 {translations.menu_load_error[language]}
               </p>
-              <button
-                type="button"
-                onClick={load}
-                className="mt-4 h-12 rounded-md bg-ink px-6 text-lg font-extrabold text-mist"
-              >
+              <button type="button" onClick={load} className="dugme-ana mt-4">
                 {translations.retry[language]}
               </button>
             </div>
@@ -571,7 +571,7 @@ export function MenuPage() {
 
           {data && searching && results.length === 0 && (
             <div role="status" className="py-12">
-              <p className="text-lg font-extrabold [overflow-wrap:anywhere]">
+              <p className="text-lg [overflow-wrap:anywhere]">
                 {translations.search_empty[language].replace("{query}", () =>
                   search.trim()
                 )}
@@ -612,7 +612,7 @@ export function MenuPage() {
           onClose={() => goBack()}
         >
           <div className="sheet-ic">
-            <h2 className="pe-14 text-2xl font-extrabold">
+            <h2 className="pe-14 text-2xl">
               {translations.categories_label[language]}
             </h2>
             {lastId &&
@@ -626,7 +626,7 @@ export function MenuPage() {
                   <span className="text-moss">
                     {translations.last_viewed[language]}:
                   </span>
-                  <span className="font-extrabold text-fiyat underline underline-offset-4">
+                  <span className="underline underline-offset-4">
                     {localName(
                       sections.find((x) => x.category.id === lastId)!.category,
                       language
@@ -640,13 +640,17 @@ export function MenuPage() {
               language={language}
               kalandar={kalandar}
               onSelect={(id) => goBack(() => goToCategory(id))}
-              className="-ms-[7px] mt-4 grid gap-x-2 min-[380px]:grid-cols-2"
+              className="-mx-2 mt-4 grid min-[380px]:grid-cols-2"
             />
+            <div className="mt-6 flex">
+              <LanguagePicker language={language} onChange={changeLanguage} />
+            </div>
           </div>
         </Sheet>
       )}
 
-      {openedProduct && openSection && (
+      {/* İç içe pencere açılmaz: liste açılınca ayrıntı çekilir, geri dönünce gelir. */}
+      {openedProduct && openSection && panel !== "garson" && (
         <ProductSheet
           product={openedProduct}
           siblings={openSection.products}
@@ -661,7 +665,7 @@ export function MenuPage() {
           categoryName={localName(openSection.category, language)}
           language={language}
           onClose={closeProduct}
-          onLanguage={() => openPanel("dil")}
+          onLanguage={changeLanguage}
           onWaiter={() => openPanel("garson")}
         />
       )}
@@ -680,35 +684,49 @@ export function MenuPage() {
           onClose={() => goBack()}
         />
       )}
-
-      {/* Ürün ayrıntısının da üstünde açılır. */}
-      {panel === "dil" && (
-        <LanguageSheet
-          language={language}
-          onClose={() => goBack()}
-          onChange={(next) => goBack(() => changeLanguage(next))}
-        />
-      )}
     </div>
   );
 }
 
-/** Veri gelene kadar satırların yeri. */
-function MenuSkeleton({ language }: { language: Language }) {
+/** Veri gelene kadar ilk kategorinin yeri: aynı duvar, aynı pencere, aynı satır. */
+function MenuSkeleton({
+  language,
+  kalandar,
+}: {
+  language: Language;
+  kalandar: boolean;
+}) {
   return (
-    <div role="status" className="pt-8">
+    <div role="status" className={kalandar ? undefined : "pt-8"}>
       <span className="sr-only">{translations.menu_loading[language]}</span>
-      <div className="h-8 w-40 rounded-md bg-dew" />
-      {Array.from({ length: 7 }, (_, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-3 border-b border-line py-[9px]"
-        >
-          <div className="aspect-[4/3] w-[72px] rounded-md bg-dew" />
-          <div className="h-5 flex-1 rounded-md bg-dew" />
-          <div className="h-5 w-14 rounded-md bg-dew" />
+      <div
+        className={clsx(
+          "font-display text-[clamp(1.625rem,8.2vw,2rem)] leading-tight",
+          kalandar && "cephe"
+        )}
+      >
+        &nbsp;
+      </div>
+      <div className={clsx(kalandar && "ev-ici")}>
+        <div className="ilk-kart max-w-xl pt-2 lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-x-8">
+          <div>
+            <div
+              className={
+                kalandar ? "pencere" : "aspect-[4/3] rounded-md bg-dew"
+              }
+            />
+            {kalandar && <div className="denizlik" />}
+          </div>
+          <div className="my-3 h-6 rounded-md bg-dew" />
         </div>
-      ))}
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 py-3">
+            <div className="aspect-[4/3] w-[72px] rounded-md bg-dew" />
+            <div className="h-5 flex-1 rounded-md bg-dew" />
+            <div className="h-5 w-14 rounded-md bg-dew" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
