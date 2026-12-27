@@ -49,7 +49,11 @@ const KarakonciloIkram = lazy(() =>
   }))
 );
 
-const LANGUAGE_KEY = "selectedLanguage";
+/**
+ * Yalnız misafirin seçimi; soba/soba.js de okur. Eski "selectedLanguage"
+ * algılanan dili de tutuyordu, okunmaz.
+ */
+const LANGUAGE_KEY = "menuLanguage";
 /** Açık ürün adreste durur; telefonun geri tuşu pencereyi kapatır. */
 const PRODUCT_PARAM = "urun";
 type Panel = "dil" | "kategori" | "karakoncilo";
@@ -58,7 +62,7 @@ function isLanguage(value: string | null): value is Language {
   return value === "tr" || value === "en" || value === "ar";
 }
 
-/** Kayıtlı dil, yoksa cihaz dili, o da desteklenmiyorsa Türkçe. */
+/** Misafirin seçimi, yoksa cihaz dili: Türkçe ve Arapça dışında hep İngilizce. */
 function getInitialLanguage(): Language {
   try {
     const stored = localStorage.getItem(LANGUAGE_KEY);
@@ -66,8 +70,8 @@ function getInitialLanguage(): Language {
   } catch {
     // depolama kapalı → cihaz diline bak
   }
-  const device = (navigator.language || "").slice(0, 2).toLowerCase();
-  return isLanguage(device) ? device : "tr";
+  const device = (navigator.language || "").toLowerCase().split(/[-_]/)[0];
+  return isLanguage(device) ? device : "en";
 }
 
 const CATEGORY_KEY = "selectedCategory";
@@ -135,6 +139,11 @@ export function MenuPage() {
     const anchor = activeId && document.getElementById(headingId(activeId));
     const before = anchor ? anchor.getBoundingClientRect().top : 0;
     flushSync(() => setLanguage(next));
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      // depolama kapalı → seçim bu ziyaretle sınırlı kalır
+    }
     if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
   };
 
@@ -175,11 +184,6 @@ export function MenuPage() {
     root.lang = language;
     root.dir = language === "ar" ? "rtl" : "ltr";
     document.title = translations.page_title[language];
-    try {
-      localStorage.setItem(LANGUAGE_KEY, language);
-    } catch {
-      // depolama kapalı → seçim bu ziyaretle sınırlı kalır
-    }
     return () => {
       // Panel her zaman Türkçe ve soldan sağa.
       root.lang = "tr";
