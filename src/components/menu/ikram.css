@@ -5,7 +5,7 @@
 .davet {
   position: fixed;
   z-index: 10;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: max(0.75rem + env(safe-area-inset-bottom), var(--cubuk-ustu, 0px));
   inset-inline-start: 0;
   display: flex;
   /* Yazı büyütülünce figür balonun üstüne geçer, balon daralmaz. */
@@ -59,6 +59,23 @@
   overflow: hidden;
   padding-top: 0.75rem;
   background: #1c435c;
+}
+
+/* Klavye açıkken pencere üstünde kalan alana sığar; yer yazı alanına kalsın
+   diye figür çekilir. */
+.cevap {
+  scroll-margin-bottom: 12px;
+}
+.sheet[data-klavye] {
+  max-height: calc(var(--gorunen) - 8px);
+  margin-block: auto var(--klavye);
+}
+.sheet[data-klavye] .ikram-sahne {
+  display: none;
+}
+/* Figür çekilince üst satırlar kapatma düğmesinin yanında kalır. */
+.sheet[data-klavye] .sheet-ic > :nth-child(-n + 2) {
+  margin-inline-end: 3.5rem;
 }
 
 .basili-tut {

@@ -77,6 +77,9 @@ kapalıysa ikram da kapalıdır.
 
 - `?ikram=1` önizler ve "Deneme" yazar. `?ikram=yeni` denemenin günlük hakkını
   her açılışta siler.
+- Şık yoktur, cevap yazılır. İçinde "kara" geçen doğrudur; kural `judge` içinde.
+  Boş ve "siyah, black, أسود" cevapları hak düşürmez. Toplam iki hak.
+- Yazılan cevap saklanmaz, gönderilmez.
 - Davet fiyat sütununu ve kategori gezinmesini kapatmaz, odağı almaz.
 - Ekranda tek Karakoncilo olur: davet gelince sahnedeki ve şeritteki çekilir,
   pencere sürprizi o açılışta oynamaz.

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Language } from "../../types/menu";
 import translations from "../../../translations.json";
@@ -68,6 +68,32 @@ function useTyping() {
   return typing;
 }
 
+/** Kısa ekranda sayfa başındayken kategori çubuğu alttadır; davet onun altında
+ *  kalmasın diye üstüne çıkar, çubuk yukarı gidince kenara iner. */
+function useAboveNav(ref: React.RefObject<HTMLElement>, shown: boolean) {
+  useLayoutEffect(() => {
+    const invite = ref.current;
+    const nav = document.querySelector(".cubuk");
+    if (!shown || !invite || !nav) return;
+    const update = () => {
+      const { top, bottom } = nav.getBoundingClientRect();
+      const height = window.innerHeight;
+      const covers = top < height && bottom > height - invite.offsetHeight - 12;
+      invite.style.setProperty(
+        "--cubuk-ustu",
+        covers ? `${height - top}px` : "0px"
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [ref, shown]);
+}
+
 export default function KarakonciloIkram({
   mode,
   language,
@@ -109,6 +135,9 @@ export default function KarakonciloIkram({
     !typing &&
     (won || (waited && !dismissed && turn.status === "soru"));
 
+  const inviteRef = useRef<HTMLDivElement>(null);
+  useAboveNav(inviteRef, invited);
+
   // Tek Karakoncilo: kenara gelince sahnedeki ve şeritteki çekilir.
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -124,6 +153,7 @@ export default function KarakonciloIkram({
       </p>
       {invited && (
         <div
+          ref={inviteRef}
           className="davet"
           onKeyDown={(e) => {
             if (e.key === "Escape" && !won) leave();
@@ -181,34 +211,44 @@ function Game({
   turn: I.Turn;
   onTurn: (turn: I.Turn) => void;
 }) {
-  const [question, setQuestion] = useState(() => I.drawQuestion());
+  const [question] = useState(I.drawQuestion);
+  // Yazılan yalnız burada durur; ne saklanır ne gönderilir.
+  const [said, setSaid] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const figureRef = usePauseOffscreen<HTMLDivElement>();
   const { status, wrong } = turn;
 
-  // Şıklar yenilenince odak kaybolmaz, yeni başlık okunur.
-  const step = `${status}${wrong}`;
-  const seen = useRef(step);
+  // Form kalkınca odak kaybolmaz, yeni başlık okunur.
+  const seen = useRef(status);
   useEffect(() => {
-    if (seen.current === step) return;
-    seen.current = step;
+    if (seen.current === status) return;
+    seen.current = status;
     headingRef.current?.focus();
-  }, [step]);
+  }, [status]);
 
-  const answer = (option: string) => {
+  const answer = (text: string): I.Verdict => {
+    const verdict = I.judge(text);
+    if (verdict === "bos" || verdict === "yakin") return verdict;
+    setSaid(text.trim());
     // Hak başka sekmede kullanılmış olabilir.
     const now = I.readTurn(trial);
-    if (now.status !== "soru") return onTurn(now);
-    if (option === question.answer)
-      return onTurn({ ...now, status: "kazandi", code: I.drawCode() });
-    nudge(figureRef.current?.firstElementChild, "translateX(-14px)");
-    const next = now.wrong + 1;
-    onTurn({ ...now, wrong: next, status: next > 1 ? "kaybetti" : "soru" });
-    setQuestion(I.drawQuestion(question.ask));
+    if (now.status !== "soru") onTurn(now);
+    else if (verdict === "dogru")
+      onTurn({ ...now, status: "kazandi", code: I.drawCode() });
+    else {
+      nudge(figureRef.current?.firstElementChild, "translateX(-14px)");
+      const next = now.wrong + 1;
+      onTurn({
+        ...now,
+        wrong: next,
+        status: next < I.TRIES ? "soru" : "kaybetti",
+      });
+    }
+    return verdict;
   };
 
   const heading = {
-    soru: question.ask,
+    soru: question,
     kazandi: I.TEXT.show,
     kaybetti: I.TEXT.lost,
     kullanildi: I.TEXT.used,
@@ -230,7 +270,7 @@ function Game({
         )}
         <p role="status" className="text-lg leading-snug text-moss">
           {status === "soru"
-            ? (wrong ? I.TEXT.wrong : I.TEXT.title)[language]
+            ? I.TEXT.title[language]
             : status === "kazandi" && I.TEXT.won[language]}
         </p>
         <h2
@@ -241,27 +281,17 @@ function Game({
           {heading[language]}
         </h2>
         {status === "soru" && (
-          <>
-            <ul className="mt-4 grid gap-2">
-              {question.options.map((option) => (
-                <li key={option}>
-                  <button
-                    type="button"
-                    lang="tr"
-                    onClick={() => answer(option)}
-                    className="min-h-[3.25rem] w-full rounded-md border border-reed bg-surface px-4 py-2 text-start text-xl font-extrabold"
-                  >
-                    <bdi>{option}</bdi>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!wrong && (
-              <p className="mt-4 text-base leading-snug">
-                {I.TEXT.hint[language]}
-              </p>
-            )}
-          </>
+          <AnswerForm
+            language={language}
+            wrong={wrong}
+            said={said}
+            onAnswer={answer}
+          />
+        )}
+        {status !== "soru" && said && (
+          <p className="mt-2 text-base leading-snug text-moss">
+            {I.TEXT.answer[language]}: <bdi>{said}</bdi>
+          </p>
         )}
         {status === "kazandi" && (
           <Prize
@@ -277,6 +307,129 @@ function Game({
         )}
       </div>
     </>
+  );
+}
+
+/** Ekran klavyesi sayfayı küçültmez, üstünü örter. Pencere kalan alana sığar,
+ *  yazı alanı ile düğme klavyenin hemen üstünde kalır. */
+function useAboveKeyboard(row: React.RefObject<HTMLElement>, change: unknown) {
+  useEffect(() => {
+    const view = window.visualViewport;
+    const dialog = row.current?.closest("dialog");
+    if (!view || !dialog) return;
+    const update = () => {
+      const covered = window.innerHeight - view.height - view.offsetTop;
+      // Parmakla yakınlaştırma da alanı küçültür; o klavye değildir.
+      const open = view.scale < 1.05 && window.innerHeight - view.height > 120;
+      dialog.toggleAttribute("data-klavye", open);
+      dialog.style.setProperty("--klavye", `${Math.max(0, covered)}px`);
+      dialog.style.setProperty("--gorunen", `${view.height}px`);
+      return open;
+    };
+    // Yalnız klavye açılınca kaydırır; elle kaydırmaya karışmaz.
+    const settle = () => {
+      if (update()) row.current?.scrollIntoView({ block: "end" });
+    };
+    settle();
+    view.addEventListener("resize", settle);
+    view.addEventListener("scroll", update);
+    return () => {
+      view.removeEventListener("resize", settle);
+      view.removeEventListener("scroll", update);
+      dialog.removeAttribute("data-klavye");
+    };
+  }, [row, change]);
+}
+
+function AnswerForm({
+  language,
+  wrong,
+  said,
+  onAnswer,
+}: {
+  language: Language;
+  wrong: number;
+  said: string;
+  onAnswer: (text: string) => I.Verdict;
+}) {
+  const [text, setText] = useState("");
+  // Sayaç, aynı uyarı üst üste gelince yeniden okunmasını sağlar.
+  const [reply, setReply] = useState<{ verdict: I.Verdict; count: number }>();
+  const rowRef = useRef<HTMLDivElement>(null);
+  const id = useId();
+  useAboveKeyboard(rowRef, reply);
+
+  const message =
+    reply &&
+    {
+      bos: I.TEXT.empty,
+      yakin: I.TEXT.close,
+      yanlis: I.TEXT.wrong,
+      dogru: null,
+    }[reply.verdict];
+
+  return (
+    <form
+      noValidate
+      className="mt-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const verdict = onAnswer(text);
+        if (verdict === "yanlis") setText("");
+        setReply({ verdict, count: (reply?.count ?? 0) + 1 });
+      }}
+    >
+      <p
+        id={`${id}-ipucu`}
+        aria-live="polite"
+        className="text-base leading-snug"
+      >
+        {(wrong ? I.TEXT.strongHint : I.TEXT.hint)[language]}
+      </p>
+      <div id={`${id}-hata`} aria-live="assertive">
+        {message && (
+          <p
+            key={reply.count}
+            className="mt-3 border-s-4 border-fiyat ps-3 text-base font-extrabold leading-snug"
+          >
+            {reply.verdict === "yanlis" && (
+              <span className="block font-medium">
+                {I.TEXT.answer[language]}: <bdi>{said}</bdi>
+              </span>
+            )}
+            {message[language]}
+          </p>
+        )}
+      </div>
+      <label htmlFor={id} className="mt-3 block text-lg font-extrabold">
+        {I.TEXT.answer[language]}
+      </label>
+      <div ref={rowRef} className="cevap mt-1 flex flex-wrap gap-2">
+        <input
+          id={id}
+          type="text"
+          // Boşken sayfanın yönünde, yazılınca yazının yönünde durur.
+          dir={text ? "auto" : undefined}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={I.MAX_ANSWER}
+          enterKeyHint="send"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={!!message}
+          aria-describedby={`${id}-hata ${id}-ipucu`}
+          className="min-h-[3.25rem] min-w-0 flex-[1_1_9rem] rounded-md border border-reed bg-surface px-3 text-xl text-ink"
+        />
+        <button
+          type="submit"
+          className="min-h-[3.25rem] rounded-md border-2 border-ink bg-surface px-4 text-lg font-extrabold"
+        >
+          {I.TEXT.send[language]}
+        </button>
+      </div>
+    </form>
   );
 }
 
