@@ -3,6 +3,7 @@ interface Soba {
   adim(): void;
   hazir(): void;
   birak(): void;
+  stilsiz(): void;
 }
 const soba = () => (window as { __soba?: Soba }).__soba;
 
@@ -12,3 +13,10 @@ export const loadStep = () => soba()?.adim();
 export const menuReady = () => soba()?.hazir();
 /** Menü yüklenemedi; hata mesajının önünden çekilir. */
 export const menuFailed = () => soba()?.birak();
+/** index.css uygulandı mı? İşaret o dosyanın sonundadır. */
+export const stylesLoaded = () =>
+  getComputedStyle(document.documentElement)
+    .getPropertyValue("--stil-geldi")
+    .trim() === "1";
+/** Stil dosyası gelmedi: bir kez yenilenir, sonra hata ekranı çıkar. */
+export const stylesFailed = () => soba()?.stilsiz();
