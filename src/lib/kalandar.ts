@@ -17,9 +17,9 @@ export function isKalandar(preview: string | null): boolean {
 }
 
 /**
- * Karakoncilo'nun sorusu ve bilene ikram. Kafe çalışanları haberdar olmadan
- * açılmaz. Kural metni ve kapsam: src/lib/ikram.ts. Kalandar kapalıysa bu da
- * kapalıdır.
+ * Karakoncilo'nun sorusu ve bilene ikram. Kadir'in onayıyla canlıda açıktır.
+ * Yalnız ikramı bitirmek için `false` yapıp yayınlayın; menü aynı kalır. Kural
+ * metni ve kapsam: src/lib/ikram.ts. Kalandar kapalıysa bu da kapalıdır.
  */
 export const KARAKONCILO_IKRAM = true;
 

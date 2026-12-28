@@ -86,7 +86,7 @@ yazılmaz. Slogan ve emoji yok. Tek istisna Karakoncilo ikramıdır.
 
 ## Karakoncilo ikramı
 
-Anahtar `src/lib/kalandar.ts` içinde `KARAKONCILO_IKRAM`, varsayılan kapalı.
+Anahtar `src/lib/kalandar.ts` içinde `KARAKONCILO_IKRAM`, canlıda açık.
 Kural metni, kapsam, sorular ve süreler `src/lib/ikram.ts` içindedir. Kalandar
 kapalıysa ikram da kapalıdır.
 
