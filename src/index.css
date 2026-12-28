@@ -1100,3 +1100,8 @@
     display: none;
   }
 }
+
+/* Bu dosyanın geldiğini gösterir (src/main.tsx); en sonda kalmalı. */
+:root {
+  --stil-geldi: 1;
+}

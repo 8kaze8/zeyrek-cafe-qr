@@ -145,6 +145,20 @@
     k.appendChild(p); k.appendChild(b); kok.appendChild(k);
     bitir();
   };
+  // Ana stil dosyası gelmedi: sayfa bir kez yenilenir, yine olmazsa hata ekranı.
+  // İşaret geçmiş kaydında durur, depolama kapalıyken de yenilemeyi aşar; sayfa
+  // zaten yenilenerek açıldıysa (düğme dahil) kendiliğinden yenilenmez.
+  W.__soba.stilsiz = function () {
+    try {
+      var gezinme = performance.getEntriesByType("navigation")[0], kayit = W.history.state;
+      if (gezinme && gezinme.type !== "reload" && !(kayit && kayit.stilsiz)) {
+        W.history.replaceState(Object.assign({}, kayit, { stilsiz: 1 }), "");
+        W.location.reload();
+        return;
+      }
+    } catch (e) { /* yenilenemiyorsa hata ekranı */ }
+    acilmadi();
+  };
   W.addEventListener("error", function (e) {
     // Yalnız uygulama dosyası ya da onun ilk çalışması; görsel hataları sayılmaz.
     if (e.target === W || e.target.tagName === "SCRIPT") setTimeout(acilmadi, 50);
