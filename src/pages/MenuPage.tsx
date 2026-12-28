@@ -263,7 +263,6 @@ export function MenuPage() {
       setActiveId(null);
       return;
     }
-    const first = sections[0].category.id;
     const last = sections[sections.length - 1].category.id;
     const crossing = new Set<string>();
     let beyond: string | null = null;
@@ -288,17 +287,10 @@ export function MenuPage() {
       const line = Math.round((barRef.current?.offsetHeight ?? 0) + 48 - inset);
       const lineObserver = new IntersectionObserver(
         (entries) => {
-          for (const {
-            target,
-            isIntersecting,
-            boundingClientRect,
-          } of entries) {
+          for (const { target, isIntersecting } of entries) {
             const id = (target as HTMLElement).dataset.kategori!;
             if (isIntersecting) crossing.add(id);
             else crossing.delete(id);
-            // Çizgi hiçbir bölümde değilse ya menünün önünde ya sonundadır.
-            if (id === first && boundingClientRect.top > line) beyond = null;
-            if (id === last && boundingClientRect.bottom <= line) beyond = last;
           }
           show();
         },
@@ -309,12 +301,23 @@ export function MenuPage() {
       menuRef.current
         ?.querySelectorAll("section[data-kategori]")
         .forEach((section) => lineObserver.observe(section));
+      // Alanı aşağı doğru sınırsızdır: son bölüm yalnız çizginin üstünde
+      // kalınca çıkar, sayfa sonundan tek hamlede başa atlanınca geri girer.
+      const beyondObserver = new IntersectionObserver(
+        (entries) => {
+          beyond = entries[entries.length - 1].isIntersecting ? null : last;
+          show();
+        },
+        { rootMargin: `${-line}px 0px 1000000px 0px` }
+      );
+      const lastSection = heading?.closest("section");
+      if (lastSection) beyondObserver.observe(lastSection);
       const endObserver = new IntersectionObserver(([entry]) => {
         atEnd = entry.isIntersecting && window.scrollY > 0;
         show();
       });
       if (endRef.current) endObserver.observe(endRef.current);
-      observers = [lineObserver, endObserver];
+      observers = [lineObserver, beyondObserver, endObserver];
     };
     observe();
     window.addEventListener("resize", observe);
