@@ -26,6 +26,7 @@ export const ProductRow = memo(function ProductRow({
   priority,
   onOpen,
 }: ProductRowProps) {
+  const name = localName(product, language);
   const description = product[`description_${language}`];
   return (
     <li className={clsx(!photo && "border-b border-line")}>
@@ -46,14 +47,14 @@ export const ProductRow = memo(function ProductRow({
         <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
           <span className="min-w-0">
             <span className="block text-lg leading-snug text-ink [overflow-wrap:anywhere]">
-              {localName(product, language)}
+              {name}
             </span>
             {description && (
               <span className="mt-1 line-clamp-2 text-base leading-snug text-moss [overflow-wrap:anywhere]">
                 {description}
               </span>
             )}
-            {categoryName && (
+            {categoryName && categoryName !== name && (
               <span className="mt-1 block text-base leading-snug text-moss">
                 {categoryName}
               </span>

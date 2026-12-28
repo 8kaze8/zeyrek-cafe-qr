@@ -558,7 +558,7 @@ export function MenuPage() {
           )}
 
           {searching && results.length > 0 && (
-            <ul className="sonuclar grid lg:grid-cols-2 lg:gap-x-8">
+            <ul className="sonuclar grid lg:grid-cols-2 lg:gap-x-8 lg:[&>li:only-child]:col-span-2">
               {results.map(({ product, category }) => (
                 <ProductRow
                   key={product.id}
