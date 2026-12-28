@@ -135,8 +135,8 @@
     outline-color: theme("colors.cream");
     outline-offset: -4px;
   }
-  /* Atlanan başlık odağı yalnızca ekran okuyucu ve klavye sırası içindir. */
-  .menu .jump-target:focus-visible {
+  /* Odağın kodla taşındığı başlıklar düğme gibi çerçevelenmez. */
+  .menu [tabindex="-1"]:focus-visible {
     outline: none;
   }
 
